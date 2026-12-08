@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeautyRoutine — System Flow, System Architecture &amp; UI Flow Diagrams</title>
+  <style>
+    :root {
+      --bg: #f6f8f5;
+      --surface: #ffffff;
+      --surface-alt: #eef2ec;
+      --border: #d5dfd1;
+      --text: #1f2a1e;
+      --muted: #5a6b58;
+      --accent: #4c7c59;
+      --accent-soft: #e3efe5;
+      --accent-2: #8a6d3b;
+      --accent-2-soft: #f7efe0;
+      --danger: #b5453b;
+      --danger-soft: #fbe9e7;
+      --info: #2e6b7e;
+      --info-soft: #e3f1f5;
+      --purple: #6b5280;
+      --purple-soft: #efeaf4;
+      --shadow: 0 6px 20px rgba(31, 42, 30, 0.06);
+      --edge: #6f806d;
+    }
+
+    body.dark {
+      --bg: #131814;
+      --surface: #1b221c;
+      --surface-alt: #232c24;
+      --border: #324034;
+      --text: #e7efe6;
+      --muted: #9fb09d;
+      --accent: #6fb280;
+      --accent-soft: #1e3524;
+      --accent-2: #d8b26e;
+      --accent-2-soft: #352b1a;
+      --danger: #e47b71;
+      --danger-soft: #3b201e;
+      --info: #6ab7ce;
+      --info-soft: #19313a;
+      --purple: #b496ce;
+      --purple-soft: #2b2234;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --edge: #8da18a;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 12px 24px 0;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    button {
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 24px 36px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .diagrams-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card.hidden { display: none; }
+
+    .card-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-alt);
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: 14px;
+    }
+
+    svg.flow {
+      display: block;
+      margin: 0 auto;
+      height: auto;
+      transform-origin: top center;
+      transition: width 0.15s ease;
+    }
+
+    /* SVG Node Styling */
+    .node { cursor: pointer; }
+    .node rect, .node polygon, .node path.cyl {
+      stroke-width: 1.7;
+      transition: filter 0.15s, stroke-width 0.15s;
+    }
+    .node:hover rect, .node:hover polygon, .node:hover path.cyl {
+      filter: brightness(0.96);
+      stroke-width: 2.5;
+    }
+    .node.selected rect, .node.selected polygon, .node.selected path.cyl {
+      stroke: var(--accent) !important;
+      stroke-width: 3 !important;
+    }
+
+    .n-neutral rect, .n-neutral polygon { fill: var(--surface-alt); stroke: var(--border); }
+    .n-fr1 rect { fill: var(--accent-soft); stroke: var(--accent); }
+    .n-fr2 rect { fill: var(--info-soft); stroke: var(--info); }
+    .n-fr3 rect { fill: var(--purple-soft); stroke: var(--purple); }
+    .n-fr4 rect { fill: var(--accent-2-soft); stroke: var(--accent-2); }
+    .n-fr5 rect { fill: var(--danger-soft); stroke: var(--danger); }
+    .n-warn rect { fill: var(--danger-soft); stroke: var(--danger); }
+    .n-db path.cyl, .n-db ellipse { fill: var(--surface-alt); stroke: var(--edge); stroke-width: 1.7; }
+    .n-decision polygon { fill: var(--accent-2-soft); stroke: var(--accent-2); }
+
+    text.lbl {
+      fill: var(--text);
+      font-size: 12.2px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    text.sublbl {
+      fill: var(--muted);
+      font-size: 10.8px;
+      font-weight: 500;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    text.edge-lbl {
+      fill: var(--muted);
+      font-size: 10.8px;
+      font-weight: 600;
+      text-anchor: middle;
+    }
+    rect.edge-pill {
+      fill: var(--surface);
+      opacity: 0.94;
+    }
+
+    .lane-box {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 1.5;
+      stroke-dasharray: 6 4;
+      rx: 12;
+    }
+    .lane-title {
+      fill: var(--accent);
+      font-size: 12.8px;
+      font-weight: 700;
+    }
+    .tier-box {
+      fill: var(--surface-alt);
+      fill-opacity: 0.35;
+      stroke: var(--border);
+      stroke-width: 1.4;
+      rx: 12;
+    }
+
+    .edge {
+      fill: none;
+      stroke: var(--edge);
+      stroke-width: 1.7;
+      transition: stroke 0.2s, stroke-width 0.2s;
+    }
+    .edge.dashed { stroke-dasharray: 5 4; }
+
+    /* Animated Flow Lines */
+    body.animate-flow .edge:not(.sim-edge) {
+      stroke-dasharray: 8 5;
+      animation: flowMarch 1.1s linear infinite;
+    }
+    body.animate-flow .edge.dashed:not(.sim-edge) {
+      stroke-dasharray: 5 5;
+      animation: flowMarch 1.5s linear infinite;
+    }
+    @keyframes flowMarch {
+      to { stroke-dashoffset: -26; }
+    }
+
+    /* Active Simulation Highlights */
+    .edge.sim-edge {
+      stroke: var(--accent) !important;
+      stroke-width: 3.2 !important;
+      stroke-dasharray: 10 5;
+      animation: flowMarch 0.55s linear infinite;
+      filter: drop-shadow(0 0 4px var(--accent));
+    }
+    .node.sim-visited rect,
+    .node.sim-visited polygon,
+    .node.sim-visited path.cyl {
+      stroke: var(--accent) !important;
+      stroke-width: 2.3 !important;
+    }
+    .node.sim-active rect,
+    .node.sim-active polygon,
+    .node.sim-active path.cyl {
+      stroke: var(--accent) !important;
+      stroke-width: 3.2 !important;
+      filter: drop-shadow(0 0 8px var(--accent));
+      animation: nodePulse 1.1s ease-in-out infinite;
+    }
+    @keyframes nodePulse {
+      0%, 100% { filter: drop-shadow(0 0 4px var(--accent)); }
+      50% { filter: drop-shadow(0 0 12px var(--accent)); }
+    }
+
+    /* Simulation Control Bar */
+    .sim-bar {
+      max-width: 1440px;
+      margin: 10px auto 0;
+      padding: 10px 24px 0;
+    }
+    .sim-inner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+    .sim-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 2px;
+    }
+    select.sim-select {
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      max-width: 100%;
+    }
+    .sim-status {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      max-width: 440px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sim-status strong { color: var(--text); }
+
+    /* Sidebar Inspector & Legend */
+    aside {
+      position: sticky;
+      top: 82px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1.6px solid;
+      flex-shrink: 0;
+    }
+
+    .detail-empty {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .detail-fr {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .detail-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .detail-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .detail-meta {
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .detail-meta code {
+      background: var(--surface-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      word-break: break-word;
+    }
+
+    .table-wrap { overflow-x: auto; padding: 14px 18px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+
+    @media print {
+      header, .tabs, .sim-bar, aside { display: none !important; }
+      .edge { animation: none !important; }
+      main { grid-template-columns: 1fr; padding: 0; }
+      .card.hidden { display: block !important; }
+      .card { box-shadow: none; break-inside: avoid; margin-bottom: 16px; }
+    }
+  </style>
+</head>
+<body class="animate-flow">
+  <header>
+    <div class="title-group">
+      <h1>BeautyRoutine — System Flow, Architecture &amp; UI Flow Diagrams</h1>
+      <p>Interactive &amp; animated diagrams for Functional Requirements (FR-1 to FR-5), Layered Architecture, UI Navigation &amp; Backend Flow</p>
+    </div>
+    <div class="toolbar">
+      <button type="button" id="flowToggleBtn" class="active" title="Toggle Ambient Flow Animation">Flow Lines: ON</button>
+      <button type="button" id="zoomOut" title="Zoom Out">− Zoom</button>
+      <button type="button" id="zoomReset" title="Reset Zoom">100%</button>
+      <button type="button" id="zoomIn" title="Zoom In">+ Zoom</button>
+      <button type="button" id="themeBtn">Dark Mode</button>
+      <button type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Diagram Views">
+    <button type="button" class="tab active" data-view="all">All Diagrams</button>
+    <button type="button" class="tab" data-view="sysflow">System Flow (FR-1 to FR-5)</button>
+    <button type="button" class="tab" data-view="arch">System Architecture</button>
+    <button type="button" class="tab" data-view="uiflow">UI Flow Diagram</button>
+    <button type="button" class="tab" data-view="backendflow">Backend Flow</button>
+    <button type="button" class="tab" data-view="matrix">FR Traceability Matrix</button>
+  </nav>
+
+  <section class="sim-bar" aria-label="Animation Simulator">
+    <div class="sim-inner">
+      <span class="sim-label">Simulate</span>
+      <select id="simScenario" class="sim-select" aria-label="Select animation scenario">
+        <option value="e2e">1A. End-to-End: Launch → Unlock → Timer → Log → Cloud Sync</option>
+        <option value="fr1">1B. FR-1: Load Routines → Conflict Alert → Save &amp; Reminder</option>
+        <option value="fr2">1B. FR-2: Start Timer → Tick → Feedback → Next Step → Complete</option>
+        <option value="fr3">1C. FR-3: Completion Modal → AES Encrypt Photo → Streaks → Progress</option>
+        <option value="fr4">1C. FR-4: Product Shelf → PAO Calc → Expiring Soon → 14d Alert</option>
+        <option value="arch">2. Architecture: UI → BLoC → Repo → Storage → Dio TLS → FastAPI → MongoDB</option>
+        <option value="ui">3. UI Flow: Launch → AppLock → Shell → Home → Timer → Log → Progress</option>
+        <option value="be">4A/4B. Backend Flow: Request → Middleware → /sync → LWW Client Wins → Delta</option>
+      </select>
+      <button type="button" id="simPlayBtn" class="active">▶ Play</button>
+      <button type="button" id="simPrevBtn" title="Previous Step">⏮</button>
+      <button type="button" id="simNextBtn" title="Next Step">⏭</button>
+      <button type="button" id="simResetBtn" title="Reset">↺ Reset</button>
+      <button type="button" id="simSpeedBtn" title="Playback Speed">1x</button>
+      <div id="simStatus" class="sim-status">Ready — press <strong>Play</strong> to animate packet flow</div>
+    </div>
+  </section>
+
+  <main>
+    <div class="diagrams-col">
+      <!-- 1. SYSTEM FLOW: END-TO-END -->
+      <section class="card view-section" data-section="sysflow">
+        <div class="card-header">
+          <h2>1A. System Flow — End-to-End Functional Overview</h2>
+          <span class="badge">Startup, FR-1 to FR-5 &amp; Sync</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-1a" class="flow" viewBox="0 0 1060 760" width="1000" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge)" />
+              </marker>
+            </defs>
+
+            <!-- Edges -->
+            <path class="edge" data-edge="1a_1" d="M 530 68 L 530 98" marker-end="url(#arrow)" />
+            <path class="edge" data-edge="1a_2" d="M 530 148 L 530 180" marker-end="url(#arrow)" />
+            <path class="edge" data-edge="1a_3" d="M 635 213 L 710 213" marker-end="url(#arrow)" />
+            <path class="edge" data-edge="1a_4" d="M 835 238 L 835 295 L 640 295" marker-end="url(#arrow)" />
+            <path class="edge" d="M 530 246 L 530 270" marker-end="url(#arrow)" />
+            <path class="edge" data-edge="1a_5" d="M 530 320 L 530 350" marker-end="url(#arrow)" />
+            <path class="edge" d="M 410 383 L 330 383" marker-end="url(#arrow)" />
+            <path class="edge" d="M 160 408 L 160 528 L 285 528 L 285 545" marker-end="url(#arrow)" />
+            <path class="edge" d="M 260 408 L 260 470 L 395 470" marker-end="url(#arrow)" />
+            <path class="edge" data-edge="1a_6" d="M 530 416 L 530 445" marker-end="url(#arrow)" />
+
+            <path class="edge" data-edge="1a_7a" d="M 530 495 L 530 518" />
+            <path class="edge" data-edge="1a_7b" d="M 128 518 L 932 518" />
+            <path class="edge" d="M 128 518 L 128 545" marker-end="url(#arrow)" />
+            <path class="edge" data-edge="1a_7c" d="M 329 518 L 329 545" marker-end="url(#arrow)" />
+            <path class="edge" d="M 530 518 L 530 545" marker-end="url(#arrow)" />
+            <path class="edge" d="M 731 518 L 731 545" marker-end="url(#arrow)" />
+            <path class="edge" d="M 932 518 L 932 545" marker-end="url(#arrow)" />
+
+            <path class="edge" data-edge="1a_8" d="M 417 577 L 442 577" marker-end="url(#arrow)" />
+            <path class="edge" d="M 819 577 L 844 577" marker-end="url(#arrow)" />
+            <path class="edge dashed" d="M 128 609 L 128 632 L 905 632 L 905 609" marker-end="url(#arrow)" />
+
+            <path class="edge" d="M 105 609 L 105 696 L 160 696" marker-end="url(#arrow)" />
+            <path class="edge" data-edge="1a_9" d="M 530 609 L 530 650 L 350 650 L 350 665" marker-end="url(#arrow)" />
+            <path class="edge" d="M 731 609 L 731 650 L 395 650 L 395 665" marker-end="url(#arrow)" />
+            <path class="edge dashed" data-edge="1a_10" d="M 430 696 L 485 696" marker-end="url(#arrow)" />
+            <path class="edge dashed" data-edge="1a_11" d="M 735 696 L 790 696" marker-end="url(#arrow)" />
+            <path class="edge dashed" d="M 640 307 L 995 307 L 995 652 L 610 652 L 610 668" marker-end="url(#arrow)" />
+
+            <!-- Labels -->
+            <rect class="edge-pill" x="642" y="199" width="60" height="18" rx="4" />
+            <text class="edge-lbl" x="672" y="212">Yes (PIN)</text>
+            <rect class="edge-pill" x="705" y="281" width="54" height="18" rx="4" />
+            <text class="edge-lbl" x="732" y="294">Verified</text>
+            <rect class="edge-pill" x="536" y="248" width="24" height="16" rx="4" />
+            <text class="edge-lbl" x="548" y="260">No</text>
+            <rect class="edge-pill" x="352" y="369" width="28" height="18" rx="4" />
+            <text class="edge-lbl" x="366" y="382">Yes</text>
+            <rect class="edge-pill" x="180" y="514" width="54" height="18" rx="4" />
+            <text class="edge-lbl" x="207" y="527">Restore</text>
+            <rect class="edge-pill" x="294" y="456" width="52" height="18" rx="4" />
+            <text class="edge-lbl" x="320" y="469">Discard</text>
+            <rect class="edge-pill" x="536" y="421" width="24" height="16" rx="4" />
+            <text class="edge-lbl" x="548" y="433">No</text>
+            <rect class="edge-pill" x="455" y="620" width="160" height="16" rx="4" />
+            <text class="edge-lbl" x="535" y="632">Routine Reminder Time (FR-5.1)</text>
+            <rect class="edge-pill" x="758" y="638" width="106" height="16" rx="4" />
+            <text class="edge-lbl" x="811" y="650">Background Sync</text>
+
+            <!-- Nodes -->
+            <g class="node n-neutral" data-node="launch">
+              <rect x="405" y="20" width="250" height="48" rx="24" />
+              <text class="lbl" x="530" y="44">App Launch (main.dart)</text>
+            </g>
+            <g class="node n-neutral" data-node="init">
+              <rect x="355" y="98" width="350" height="50" rx="10" />
+              <text class="lbl" x="530" y="116">Initialize LocalStorage &amp; Notifications</text>
+              <text class="sublbl" x="530" y="134">SharedPreferences + Schema Migration</text>
+            </g>
+            <g class="node n-decision" data-node="lockcheck">
+              <polygon points="530,180 635,213 530,246 425,213" />
+              <text class="lbl" x="530" y="213">App Lock Enabled?</text>
+            </g>
+            <g class="node n-neutral" data-node="lockscreen">
+              <rect x="710" y="188" width="250" height="50" rx="10" />
+              <text class="lbl" x="835" y="206">AppLockScreen</text>
+              <text class="sublbl" x="835" y="224">PIN (SHA-256) / Biometric</text>
+            </g>
+            <g class="node n-neutral" data-node="shell">
+              <rect x="420" y="270" width="220" height="50" rx="10" />
+              <text class="lbl" x="530" y="288">MainShellScreen</text>
+              <text class="sublbl" x="530" y="306">4-Tab Navigation Host</text>
+            </g>
+            <g class="node n-decision" data-node="recovery">
+              <polygon points="530,350 650,383 530,416 410,383" />
+              <text class="lbl" x="530" y="383">Crash Snapshot Found?</text>
+            </g>
+            <g class="node n-warn" data-node="recoverybanner">
+              <rect x="90" y="358" width="240" height="50" rx="10" />
+              <text class="lbl" x="210" y="376">Crash Recovery Banner</text>
+              <text class="sublbl" x="210" y="394">ActiveTimerSnapshot</text>
+            </g>
+            <g class="node n-neutral" data-node="home">
+              <rect x="395" y="445" width="270" height="50" rx="10" />
+              <text class="lbl" x="530" y="463">HomeDashboardScreen</text>
+              <text class="sublbl" x="530" y="481">Routines, PAO Alerts &amp; Quick Snooze</text>
+            </g>
+            <g class="node n-fr1" data-node="fr1">
+              <rect x="40" y="545" width="176" height="64" rx="10" />
+              <text class="lbl" x="128" y="568">FR-1: Routine Builder</text>
+              <text class="sublbl" x="128" y="588">&amp; Conflict Engine</text>
+            </g>
+            <g class="node n-fr2" data-node="fr2">
+              <rect x="241" y="545" width="176" height="64" rx="10" />
+              <text class="lbl" x="329" y="568">FR-2: Active Timer</text>
+              <text class="sublbl" x="329" y="588">&amp; Guided Feedback</text>
+            </g>
+            <g class="node n-fr3" data-node="fr3">
+              <rect x="442" y="545" width="176" height="64" rx="10" />
+              <text class="lbl" x="530" y="568">FR-3: Progress Logs</text>
+              <text class="sublbl" x="530" y="588">Streaks &amp; AES Photos</text>
+            </g>
+            <g class="node n-fr4" data-node="fr4">
+              <rect x="643" y="545" width="176" height="64" rx="10" />
+              <text class="lbl" x="731" y="568">FR-4: Product Shelf</text>
+              <text class="sublbl" x="731" y="588">&amp; PAO Expiry Tracker</text>
+            </g>
+            <g class="node n-fr5" data-node="fr5">
+              <rect x="844" y="545" width="176" height="64" rx="10" />
+              <text class="lbl" x="932" y="568">FR-5: Daily Reminders</text>
+              <text class="sublbl" x="932" y="588">&amp; Smart Snooze</text>
+            </g>
+            <g class="node n-db" data-node="localdb">
+              <path class="cyl" d="M 160 674 L 160 720 A 135 9 0 0 0 430 720 L 430 674 Z" />
+              <ellipse cx="295" cy="674" rx="135" ry="9" />
+              <text class="lbl" x="295" y="696">LocalStorageService</text>
+              <text class="sublbl" x="295" y="713">SharedPreferences + Encrypted Files</text>
+            </g>
+            <g class="node n-neutral" data-node="sync">
+              <rect x="485" y="668" width="250" height="56" rx="10" />
+              <text class="lbl" x="610" y="688">SyncRepository</text>
+              <text class="sublbl" x="610" y="706">POST /api/v1/sync (Last-Write-Wins)</text>
+            </g>
+            <g class="node n-db" data-node="backend">
+              <path class="cyl" d="M 790 674 L 790 720 A 115 9 0 0 0 1020 720 L 1020 674 Z" />
+              <ellipse cx="905" cy="674" rx="115" ry="9" />
+              <text class="lbl" x="905" y="696">FastAPI Backend</text>
+              <text class="sublbl" x="905" y="713">MongoDB / In-Memory</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 1B. SYSTEM FLOW: FR-1 & FR-2 -->
+      <section class="card view-section" data-section="sysflow">
+        <div class="card-header">
+          <h2>1B. System Flow — FR-1 &amp; FR-2 (Routine Builder, Conflicts &amp; Active Timer)</h2>
+          <span class="badge">RoutineBloc + IngredientConflictEngine + TimerBloc</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-1b" class="flow" viewBox="0 0 1080 780" width="1020" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge)" />
+              </marker>
+            </defs>
+
+            <rect class="lane-box" x="18" y="16" width="510" height="748" />
+            <text class="lane-title" x="34" y="40">FR-1: Routine Builder &amp; Conflict Detection</text>
+            <rect class="lane-box" x="546" y="16" width="516" height="748" />
+            <text class="lane-title" x="562" y="40">FR-2: Active Step Countdown Timer</text>
+
+            <path class="edge" data-edge="1b_1" d="M 270 104 L 270 124" marker-end="url(#arrow2)" />
+            <path class="edge" d="M 180 155 L 115 155 L 115 212" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_2" d="M 270 186 L 270 212 L 365 212 L 365 218" marker-end="url(#arrow2)" />
+            <path class="edge" d="M 190 242 L 245 242" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_3" d="M 365 266 L 365 292 L 270 292 L 270 306" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_4" d="M 270 354 L 270 384" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_5" d="M 270 430 L 270 460" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_6" d="M 270 506 L 270 534" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_7" d="M 175 565 L 130 565 L 130 632" marker-end="url(#arrow2)" />
+            <path class="edge" d="M 365 565 L 395 565 L 395 632" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_8" d="M 225 656 L 285 656" marker-end="url(#arrow2)" />
+            <path class="edge dashed" data-edge="1b_9" d="M 395 680 L 395 704" marker-end="url(#arrow2)" />
+
+            <path class="edge" d="M 485 242 L 535 242 L 535 80 L 725 80" marker-end="url(#arrow2)" />
+
+            <path class="edge" data-edge="1b_t1" d="M 860 104 L 860 130" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_t2" d="M 860 176 L 860 206" marker-end="url(#arrow2)" />
+            <path class="edge" d="M 735 222 L 695 222" marker-end="url(#arrow2)" />
+            <path class="edge" d="M 695 240 L 735 240" marker-end="url(#arrow2)" />
+            <path class="edge" d="M 755 254 L 755 308 L 695 308" marker-end="url(#arrow2)" />
+            <path class="edge" d="M 628 332 L 628 363 L 860 363" />
+            <path class="edge" data-edge="1b_t3" d="M 860 254 L 860 302" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_t4" d="M 860 348 L 860 378" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_t5_done" d="M 750 410 L 720 410" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_t6_log" d="M 640 434 L 640 468" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_t5_more" d="M 860 442 L 860 478" marker-end="url(#arrow2)" />
+            <path class="edge" d="M 750 510 L 668 510 L 668 584" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_t7_auto" d="M 860 542 L 860 562 L 918 562 L 918 584" marker-end="url(#arrow2)" />
+            <path class="edge" d="M 770 608 L 820 608" marker-end="url(#arrow2)" />
+            <path class="edge" data-edge="1b_t8_loop" d="M 1015 608 L 1038 608 L 1038 230 L 985 230" marker-end="url(#arrow2)" />
+
+            <rect class="edge-pill" x="128" y="141" width="28" height="16" rx="4" />
+            <text class="edge-lbl" x="142" y="153">Yes</text>
+            <rect class="edge-pill" x="305" y="198" width="24" height="16" rx="4" />
+            <text class="edge-lbl" x="317" y="210">No</text>
+            <rect class="edge-pill" x="132" y="551" width="28" height="16" rx="4" />
+            <text class="edge-lbl" x="146" y="563">Yes</text>
+            <rect class="edge-pill" x="372" y="551" width="24" height="16" rx="4" />
+            <text class="edge-lbl" x="384" y="563">No</text>
+            <rect class="edge-pill" x="492" y="150" width="84" height="18" rx="4" />
+            <text class="edge-lbl" x="534" y="163">Start Routine</text>
+            <rect class="edge-pill" x="772" y="274" width="60" height="16" rx="4" />
+            <text class="edge-lbl" x="802" y="286">Time == 0</text>
+            <rect class="edge-pill" x="722" y="396" width="24" height="16" rx="4" />
+            <text class="edge-lbl" x="734" y="408">No</text>
+            <rect class="edge-pill" x="866" y="452" width="28" height="16" rx="4" />
+            <text class="edge-lbl" x="880" y="464">Yes</text>
+            <rect class="edge-pill" x="688" y="496" width="28" height="16" rx="4" />
+            <text class="edge-lbl" x="702" y="508">Off</text>
+            <rect class="edge-pill" x="875" y="547" width="24" height="16" rx="4" />
+            <text class="edge-lbl" x="887" y="559">On</text>
+
+            <g class="node n-fr1" data-node="rload">
+              <rect x="145" y="58" width="250" height="46" rx="10" />
+              <text class="lbl" x="270" y="81">LoadRoutinesEvent (RoutineBloc)</text>
+            </g>
+            <g class="node n-decision" data-node="rempty">
+              <polygon points="270,124 360,155 270,186 180,155" />
+              <text class="lbl" x="270" y="155">Routines Empty?</text>
+            </g>
+            <g class="node n-fr1" data-node="seed">
+              <rect x="35" y="212" width="155" height="54" rx="10" />
+              <text class="lbl" x="112" y="231">StarterTemplates</text>
+              <text class="sublbl" x="112" y="249">Seed Default (FR-1.4)</text>
+            </g>
+            <g class="node n-fr1" data-node="rlist">
+              <rect x="245" y="218" width="240" height="48" rx="10" />
+              <text class="lbl" x="365" y="242">Routine Cards on Home</text>
+            </g>
+            <g class="node n-fr1" data-node="builder">
+              <rect x="125" y="306" width="290" height="48" rx="10" />
+              <text class="lbl" x="270" y="324">RoutineBuilderScreen</text>
+              <text class="sublbl" x="270" y="341">Create / Edit / Delete (FR-1.1)</text>
+            </g>
+            <g class="node n-fr1" data-node="steps">
+              <rect x="120" y="384" width="300" height="46" rx="10" />
+              <text class="lbl" x="270" y="401">Configure &amp; Reorder Steps</text>
+              <text class="sublbl" x="270" y="418">10s - 30m + Active Ingredients (FR-1.2)</text>
+            </g>
+            <g class="node n-fr1" data-node="conflict">
+              <rect x="110" y="460" width="320" height="46" rx="10" />
+              <text class="lbl" x="270" y="483">IngredientConflictEngine.checkConflicts</text>
+            </g>
+            <g class="node n-decision" data-node="hasconflict">
+              <polygon points="270,534 365,565 270,596 175,565" />
+              <text class="lbl" x="270" y="565">Conflicts Found?</text>
+            </g>
+            <g class="node n-warn" data-node="alertbanner">
+              <rect x="35" y="632" width="190" height="48" rx="10" />
+              <text class="lbl" x="130" y="650">ConflictAlertBanner</text>
+              <text class="sublbl" x="130" y="667">warning / highRisk (FR-1.3)</text>
+            </g>
+            <g class="node n-fr1" data-node="saveroutine">
+              <rect x="285" y="632" width="220" height="48" rx="10" />
+              <text class="lbl" x="395" y="650">SaveRoutineEvent</text>
+              <text class="sublbl" x="395" y="667">RoutineRepository</text>
+            </g>
+            <g class="node n-fr5" data-node="scheddaily">
+              <rect x="275" y="704" width="240" height="44" rx="10" />
+              <text class="lbl" x="395" y="726">Schedule Daily Reminder (FR-5.1)</text>
+            </g>
+
+            <g class="node n-fr2" data-node="starttimer">
+              <rect x="725" y="58" width="270" height="46" rx="10" />
+              <text class="lbl" x="860" y="81">StartRoutineTimerEvent (TimerBloc)</text>
+            </g>
+            <g class="node n-fr2" data-node="wakeon">
+              <rect x="715" y="130" width="290" height="46" rx="10" />
+              <text class="lbl" x="860" y="147">TimerFeedbackService.setWakeLock</text>
+              <text class="sublbl" x="860" y="164">Keep Screen Awake (FR-2.3)</text>
+            </g>
+            <g class="node n-fr2" data-node="running">
+              <rect x="735" y="206" width="250" height="48" rx="10" />
+              <text class="lbl" x="860" y="224">TimerRunning (200ms Tick)</text>
+              <text class="sublbl" x="860" y="242">Target Timestamp Countdown (FR-2.1)</text>
+            </g>
+            <g class="node n-neutral" data-node="paused">
+              <rect x="565" y="208" width="130" height="44" rx="10" />
+              <text class="lbl" x="630" y="230">TimerPaused</text>
+            </g>
+            <g class="node n-fr2" data-node="addskip">
+              <rect x="562" y="284" width="133" height="48" rx="10" />
+              <text class="lbl" x="628" y="302">+Time / Skip</text>
+              <text class="sublbl" x="628" y="319">FR-2.2 Controls</text>
+            </g>
+            <g class="node n-fr2" data-node="feedback">
+              <rect x="730" y="302" width="260" height="46" rx="10" />
+              <text class="lbl" x="860" y="319">Step Complete Feedback</text>
+              <text class="sublbl" x="860" y="336">Sound, TTS Voice &amp; Vibration (FR-2.3)</text>
+            </g>
+            <g class="node n-decision" data-node="moresteps">
+              <polygon points="860,378 970,410 860,442 750,410" />
+              <text class="lbl" x="860" y="410">More Steps Left?</text>
+            </g>
+            <g class="node n-fr2" data-node="routinedone">
+              <rect x="562" y="386" width="158" height="48" rx="10" />
+              <text class="lbl" x="641" y="410">TimerCompleted</text>
+            </g>
+            <g class="node n-fr3" data-node="logmodal2">
+              <rect x="562" y="468" width="170" height="48" rx="10" />
+              <text class="lbl" x="647" y="492">CompletionLogModal</text>
+            </g>
+            <g class="node n-decision" data-node="autoadv">
+              <polygon points="860,478 970,510 860,542 750,510" />
+              <text class="lbl" x="860" y="510">Auto-Advance ON?</text>
+            </g>
+            <g class="node n-neutral" data-node="waitmanual">
+              <rect x="565" y="584" width="205" height="48" rx="10" />
+              <text class="lbl" x="667" y="602">TimerWaitingManualAdvance</text>
+              <text class="sublbl" x="667" y="619">ConfirmManualAdvance (FR-2.4)</text>
+            </g>
+            <g class="node n-fr2" data-node="nextstep">
+              <rect x="820" y="584" width="195" height="48" rx="10" />
+              <text class="lbl" x="917" y="608">Advance to Next Step</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 1C. SYSTEM FLOW: FR-3, FR-4, FR-5 -->
+      <section class="card view-section" data-section="sysflow">
+        <div class="card-header">
+          <h2>1C. System Flow — FR-3, FR-4 &amp; FR-5 (Progress, PAO Shelf &amp; Notifications)</h2>
+          <span class="badge">ProgressBloc + ShelfBloc + NotificationService</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-1c" class="flow" viewBox="0 0 1080 680" width="1020" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge)" />
+              </marker>
+            </defs>
+
+            <rect class="lane-box" x="18" y="16" width="346" height="646" />
+            <text class="lane-title" x="34" y="40">FR-3: Progress, Streaks &amp; Photos</text>
+            <rect class="lane-box" x="380" y="16" width="334" height="646" />
+            <text class="lane-title" x="396" y="40">FR-4: Product Shelf &amp; PAO Expiry</text>
+            <rect class="lane-box" x="730" y="16" width="332" height="646" />
+            <text class="lane-title" x="746" y="40">FR-5: Reminders &amp; Smart Snooze</text>
+
+            <path class="edge" data-edge="1c_3_1" d="M 191 104 L 191 130" marker-end="url(#arrow3)" />
+            <path class="edge" data-edge="1c_3_2" d="M 191 176 L 191 200" marker-end="url(#arrow3)" />
+            <path class="edge" data-edge="1c_3_3" d="M 191 260 L 191 290" marker-end="url(#arrow3)" />
+            <path class="edge" d="M 281 230 L 340 230 L 340 390 L 321 390" marker-end="url(#arrow3)" />
+            <path class="edge" data-edge="1c_3_4" d="M 191 336 L 191 366" marker-end="url(#arrow3)" />
+            <path class="edge" data-edge="1c_3_5" d="M 191 412 L 191 442" marker-end="url(#arrow3)" />
+            <path class="edge" data-edge="1c_3_6" d="M 191 488 L 191 518" marker-end="url(#arrow3)" />
+            <path class="edge" d="M 191 564 L 191 594" marker-end="url(#arrow3)" />
+
+            <path class="edge" data-edge="1c_4_1" d="M 547 104 L 547 132" marker-end="url(#arrow3)" />
+            <path class="edge" data-edge="1c_4_2" d="M 547 178 L 547 208" marker-end="url(#arrow3)" />
+            <path class="edge" data-edge="1c_4_3" d="M 547 256 L 547 284" marker-end="url(#arrow3)" />
+            <path class="edge" d="M 455 316 L 442 316 L 442 406" marker-end="url(#arrow3)" />
+            <path class="edge" data-edge="1c_4_4" d="M 639 316 L 642 316 L 642 406" marker-end="url(#arrow3)" />
+            <path class="edge" d="M 547 348 L 547 484" marker-end="url(#arrow3)" />
+            <path class="edge" data-edge="1c_4_5" d="M 635 454 L 635 574" marker-end="url(#arrow3)" />
+            <path class="edge" d="M 547 528 L 547 574" marker-end="url(#arrow3)" />
+
+            <path class="edge" d="M 820 106 L 820 160" marker-end="url(#arrow3)" />
+            <path class="edge" d="M 980 106 L 980 354" marker-end="url(#arrow3)" />
+            <path class="edge" d="M 845 206 L 845 220" marker-end="url(#arrow3)" />
+            <path class="edge" d="M 845 284 L 845 354" marker-end="url(#arrow3)" />
+            <path class="edge" d="M 930 252 L 1038 252 L 1038 579 L 1005 579" marker-end="url(#arrow3)" />
+            <path class="edge" d="M 880 400 L 880 442" marker-end="url(#arrow3)" />
+            <path class="edge" d="M 765 465 L 742 465 L 742 183 L 765 183" marker-end="url(#arrow3)" />
+
+            <rect class="edge-pill" x="197" y="264" width="28" height="16" rx="4" />
+            <text class="edge-lbl" x="211" y="276">Yes</text>
+            <rect class="edge-pill" x="292" y="216" width="24" height="16" rx="4" />
+            <text class="edge-lbl" x="304" y="228">No</text>
+            <rect class="edge-pill" x="406" y="348" width="46" height="16" rx="4" />
+            <text class="edge-lbl" x="429" y="360">&gt; 14d</text>
+            <rect class="edge-pill" x="646" y="348" width="48" height="16" rx="4" />
+            <text class="edge-lbl" x="670" y="360">0 - 14d</text>
+            <rect class="edge-pill" x="553" y="370" width="42" height="16" rx="4" />
+            <text class="edge-lbl" x="574" y="382">&lt; 0d</text>
+            <rect class="edge-pill" x="850" y="308" width="48" height="16" rx="4" />
+            <text class="edge-lbl" x="874" y="320">Snooze</text>
+            <rect class="edge-pill" x="955" y="238" width="42" height="16" rx="4" />
+            <text class="edge-lbl" x="976" y="250">Open</text>
+
+            <g class="node n-fr3" data-node="modal">
+              <rect x="71" y="58" width="240" height="46" rx="10" />
+              <text class="lbl" x="191" y="81">CompletionLogModal (FR-3.3)</text>
+            </g>
+            <g class="node n-fr3" data-node="inputs">
+              <rect x="56" y="130" width="270" height="46" rx="10" />
+              <text class="lbl" x="191" y="153">Skin Mood, Notes &amp; Used Products</text>
+            </g>
+            <g class="node n-decision" data-node="photoopt">
+              <polygon points="191,200 281,230 191,260 101,230" />
+              <text class="lbl" x="191" y="230">Attach Photo?</text>
+            </g>
+            <g class="node n-fr3" data-node="encrypt">
+              <rect x="61" y="290" width="260" height="46" rx="10" />
+              <text class="lbl" x="191" y="307">AES-256-CBC Encrypt Photo</text>
+              <text class="sublbl" x="191" y="324">Sandboxed File Storage (FR-3.1)</text>
+            </g>
+            <g class="node n-fr3" data-node="savelog">
+              <rect x="61" y="366" width="260" height="46" rx="10" />
+              <text class="lbl" x="191" y="389">SaveCompletionLogEvent</text>
+            </g>
+            <g class="node n-fr3" data-node="calcstreak">
+              <rect x="51" y="442" width="280" height="46" rx="10" />
+              <text class="lbl" x="191" y="465">StreakCalculator.calculate (FR-3.2)</text>
+            </g>
+            <g class="node n-fr3" data-node="progressui">
+              <rect x="51" y="518" width="280" height="46" rx="10" />
+              <text class="lbl" x="191" y="535">ProgressScreen &amp; Calendar</text>
+              <text class="sublbl" x="191" y="552">Streaks + BeforeAfterSlider</text>
+            </g>
+            <g class="node n-neutral" data-node="exportfiles">
+              <rect x="71" y="594" width="240" height="44" rx="10" />
+              <text class="lbl" x="191" y="616">ExportService: CSV / PDF</text>
+            </g>
+
+            <g class="node n-fr4" data-node="shelfui">
+              <rect x="422" y="58" width="250" height="46" rx="10" />
+              <text class="lbl" x="547" y="81">ProductShelfScreen (FR-4.1)</text>
+            </g>
+            <g class="node n-fr4" data-node="saveprod">
+              <rect x="422" y="132" width="250" height="46" rx="10" />
+              <text class="lbl" x="547" y="155">SaveProductEvent (ShelfBloc)</text>
+            </g>
+            <g class="node n-fr4" data-node="evalpao">
+              <rect x="410" y="208" width="274" height="48" rx="10" />
+              <text class="lbl" x="547" y="226">PaoCalculator.evaluateExpiry</text>
+              <text class="sublbl" x="547" y="243">openedDate + paoMonths (FR-4.2)</text>
+            </g>
+            <g class="node n-decision" data-node="paocheck">
+              <polygon points="547,284 639,316 547,348 455,316" />
+              <text class="lbl" x="547" y="316">Days Remaining?</text>
+            </g>
+            <g class="node n-fr1" data-node="paoactive">
+              <rect x="394" y="406" width="124" height="44" rx="10" />
+              <text class="lbl" x="456" y="428">active</text>
+            </g>
+            <g class="node n-fr4" data-node="paosoon">
+              <rect x="572" y="406" width="130" height="48" rx="10" />
+              <text class="lbl" x="637" y="430">expiringSoon</text>
+            </g>
+            <g class="node n-warn" data-node="paoexp">
+              <rect x="477" y="484" width="140" height="44" rx="10" />
+              <text class="lbl" x="547" y="506">expired</text>
+            </g>
+            <g class="node n-fr4" data-node="schedpao">
+              <rect x="412" y="574" width="270" height="50" rx="10" />
+              <text class="lbl" x="547" y="592">Home PAO Alert Banner</text>
+              <text class="sublbl" x="547" y="610">&amp; 14-Day Expiry Notification</text>
+            </g>
+
+            <g class="node n-fr5" data-node="dailytrig">
+              <rect x="742" y="58" width="156" height="48" rx="10" />
+              <text class="lbl" x="820" y="76">Daily Reminder</text>
+              <text class="sublbl" x="820" y="93">AM / PM (FR-5.1)</text>
+            </g>
+            <g class="node n-fr5" data-node="homesnooze">
+              <rect x="910" y="58" width="140" height="48" rx="10" />
+              <text class="lbl" x="980" y="76">Quick Snooze</text>
+              <text class="sublbl" x="980" y="93">Home (FR-5.2)</text>
+            </g>
+            <g class="node n-fr5" data-node="notifbanner">
+              <rect x="765" y="160" width="190" height="46" rx="10" />
+              <text class="lbl" x="860" y="183">Local Notification Banner</text>
+            </g>
+            <g class="node n-decision" data-node="notifact">
+              <polygon points="845,220 930,252 845,284 760,252" />
+              <text class="lbl" x="845" y="252">User Action?</text>
+            </g>
+            <g class="node n-fr5" data-node="snoozepick">
+              <rect x="765" y="354" width="235" height="46" rx="10" />
+              <text class="lbl" x="882" y="377">Pick Delay: 15m / 30m / 1h</text>
+            </g>
+            <g class="node n-fr5" data-node="schedsnooze">
+              <rect x="765" y="442" width="255" height="46" rx="10" />
+              <text class="lbl" x="892" y="465">NotificationService.scheduleSnooze</text>
+            </g>
+            <g class="node n-fr2" data-node="launchtimer">
+              <rect x="765" y="555" width="240" height="48" rx="10" />
+              <text class="lbl" x="885" y="579">Open App -&gt; Launch Timer</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 2. SYSTEM ARCHITECTURE DIAGRAM -->
+      <section class="card view-section" data-section="arch">
+        <div class="card-header">
+          <h2>2. System Architecture Diagram (Offline-First Flutter + FastAPI Sync Backend)</h2>
+          <span class="badge">Clean BLoC / Repository / Service Layers</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-2" class="flow" viewBox="0 0 1080 780" width="1020" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrowArch" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge)" />
+              </marker>
+            </defs>
+
+            <!-- Container Boundaries -->
+            <rect class="lane-box" x="16" y="14" width="698" height="752" />
+            <text class="lane-title" x="32" y="36">Flutter Client Application (Offline-First)</text>
+
+            <rect class="lane-box" x="734" y="14" width="330" height="752" />
+            <text class="lane-title" x="750" y="36">Optional Cloud Backend (FastAPI)</text>
+
+            <!-- Client Layer Backdrops -->
+            <rect class="tier-box" x="28" y="48" width="674" height="94" />
+            <text class="sublbl" x="118" y="60">1. Presentation Layer (UI Screens &amp; Widgets)</text>
+
+            <rect class="tier-box" x="28" y="160" width="674" height="106" />
+            <text class="sublbl" x="122" y="172">2. State Management Layer (BLoC &amp; Cubit)</text>
+
+            <rect class="tier-box" x="28" y="286" width="674" height="156" />
+            <text class="sublbl" x="148" y="298">3. Data Repositories &amp; Pure Domain Engines</text>
+
+            <rect class="tier-box" x="28" y="462" width="674" height="288" />
+            <text class="sublbl" x="150" y="474">4. Platform Services, Local Storage &amp; OS APIs</text>
+
+            <!-- Vertical Connections inside Client -->
+            <!-- UI -> BLoC -->
+            <path class="edge" d="M 113 132 L 113 152 L 620 152 L 620 190" marker-end="url(#arrowArch)" />
+            <path class="edge" data-edge="2_1" d="M 283 132 L 283 148 L 97 148 L 97 190" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 455 132 L 455 156 L 231 156 L 231 190" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 621 132 L 621 160 L 366 160 L 366 190" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 500 160 L 500 190" marker-end="url(#arrowArch)" />
+
+            <!-- BLoC -> Repositories -->
+            <path class="edge" data-edge="2_2" d="M 97 254 L 97 314" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 366 254 L 366 276 L 265 276 L 265 314" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 500 254 L 500 276 L 422 276 L 422 314" marker-end="url(#arrowArch)" />
+            <path class="edge" data-edge="2_5" d="M 634 254 L 634 314" marker-end="url(#arrowArch)" />
+            <!-- TimerBloc directly to LocalStorage & Feedback -->
+            <path class="edge" d="M 231 254 L 231 278 L 188 278 L 188 486 L 116 486 L 116 492" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 231 278 L 365 278 L 365 568" marker-end="url(#arrowArch)" />
+
+            <!-- Repositories -> Services -->
+            <path class="edge" data-edge="2_3" d="M 108 368 L 108 492" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 265 368 L 265 492" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 285 368 L 285 452 L 452 452 L 452 492" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 422 368 L 422 446 L 141 446 L 141 568" marker-end="url(#arrowArch)" />
+            <path class="edge" data-edge="2_6" d="M 601 368 L 601 492" marker-end="url(#arrowArch)" />
+
+            <!-- Services -> Storage / OS -->
+            <path class="edge" data-edge="2_4" d="M 116 546 L 116 656" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 285 546 L 285 656" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 452 546 L 452 638 L 555 638 L 555 656" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 141 620 L 141 642 L 515 642 L 515 656" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 365 620 L 365 634 L 590 634 L 590 656" marker-end="url(#arrowArch)" />
+            <path class="edge" d="M 590 620 L 590 634" />
+
+            <!-- HTTPS / TLS Sync across Client <-> Backend -->
+            <path class="edge dashed" data-edge="2_7" d="M 696 520 L 722 520 L 722 104 L 752 104" marker-end="url(#arrowArch)" />
+            <rect class="edge-pill" x="673" y="266" width="100" height="20" rx="4" />
+            <text class="edge-lbl" x="723" y="280">HTTPS / TLS 1.3</text>
+
+            <!-- Backend Internal Flow -->
+            <path class="edge" data-edge="2_8" d="M 899 144 L 899 172" marker-end="url(#arrowArch)" />
+            <path class="edge" data-edge="2_9" d="M 899 266 L 899 294" marker-end="url(#arrowArch)" />
+            <path class="edge" data-edge="2_10" d="M 899 406 L 899 436" marker-end="url(#arrowArch)" />
+            <path class="edge" data-edge="2_11" d="M 899 514 L 899 544" marker-end="url(#arrowArch)" />
+            <path class="edge" data-edge="2_12" d="M 850 604 L 850 626 L 821 626 L 821 646" marker-end="url(#arrowArch)" />
+            <path class="edge dashed" d="M 948 604 L 948 626 L 977 626 L 977 646" marker-end="url(#arrowArch)" />
+
+            <!-- Client Layer 1 Nodes -->
+            <g class="node n-neutral" data-node="arch_shell">
+              <rect x="36" y="72" width="155" height="60" rx="9" />
+              <text class="lbl" x="113" y="94">MainShell &amp;</text>
+              <text class="sublbl" x="113" y="113">AppLockScreen</text>
+            </g>
+            <g class="node n-fr1" data-node="arch_home">
+              <rect x="203" y="72" width="160" height="60" rx="9" />
+              <text class="lbl" x="283" y="94">HomeDashboard &amp;</text>
+              <text class="sublbl" x="283" y="113">RoutineBuilderScreen</text>
+            </g>
+            <g class="node n-fr2" data-node="arch_timer_ui">
+              <rect x="375" y="72" width="160" height="60" rx="9" />
+              <text class="lbl" x="455" y="94">ActiveTimerScreen &amp;</text>
+              <text class="sublbl" x="455" y="113">CompletionLogModal</text>
+            </g>
+            <g class="node n-fr3" data-node="arch_tabs_ui">
+              <rect x="547" y="72" width="148" height="60" rx="9" />
+              <text class="lbl" x="621" y="94">Progress, Shelf &amp;</text>
+              <text class="sublbl" x="621" y="113">Settings Screens</text>
+            </g>
+
+            <!-- Client Layer 2 Nodes -->
+            <g class="node n-fr1" data-node="arch_rbloc">
+              <rect x="36" y="190" width="122" height="64" rx="9" />
+              <text class="lbl" x="97" y="213">RoutineBloc</text>
+              <text class="sublbl" x="97" y="232">FR-1.1..1.4</text>
+            </g>
+            <g class="node n-fr2" data-node="arch_tbloc">
+              <rect x="170" y="190" width="122" height="64" rx="9" />
+              <text class="lbl" x="231" y="213">TimerBloc</text>
+              <text class="sublbl" x="231" y="232">FR-2.1..2.4</text>
+            </g>
+            <g class="node n-fr3" data-node="arch_pbloc">
+              <rect x="304" y="190" width="124" height="64" rx="9" />
+              <text class="lbl" x="366" y="213">ProgressBloc</text>
+              <text class="sublbl" x="366" y="232">FR-3.1..3.3</text>
+            </g>
+            <g class="node n-fr4" data-node="arch_sbloc">
+              <rect x="440" y="190" width="120" height="64" rx="9" />
+              <text class="lbl" x="500" y="213">ShelfBloc</text>
+              <text class="sublbl" x="500" y="232">FR-4.1..4.2</text>
+            </g>
+            <g class="node n-neutral" data-node="arch_scubit">
+              <rect x="572" y="190" width="124" height="64" rx="9" />
+              <text class="lbl" x="634" y="213">SettingsCubit</text>
+              <text class="sublbl" x="634" y="232">Theme, Lock, Sync</text>
+            </g>
+
+            <!-- Client Layer 3 Nodes -->
+            <g class="node n-fr1" data-node="arch_rrepo">
+              <rect x="36" y="314" width="145" height="54" rx="9" />
+              <text class="lbl" x="108" y="335">RoutineRepository</text>
+              <text class="sublbl" x="108" y="353">CRUD &amp; Templates</text>
+            </g>
+            <g class="node n-fr3" data-node="arch_lrepo">
+              <rect x="193" y="314" width="145" height="54" rx="9" />
+              <text class="lbl" x="265" y="335">LogRepository</text>
+              <text class="sublbl" x="265" y="353">Logs &amp; Photo Crypt</text>
+            </g>
+            <g class="node n-fr4" data-node="arch_prepo">
+              <rect x="350" y="314" width="145" height="54" rx="9" />
+              <text class="lbl" x="422" y="335">ProductRepository</text>
+              <text class="sublbl" x="422" y="353">Shelf &amp; PAO Alerts</text>
+            </g>
+            <g class="node n-neutral" data-node="arch_syncrepo">
+              <rect x="507" y="314" width="188" height="54" rx="9" />
+              <text class="lbl" x="601" y="335">SyncRepository</text>
+              <text class="sublbl" x="601" y="353">Last-Write-Wins Merge</text>
+            </g>
+
+            <g class="node n-fr1" data-node="arch_eng1">
+              <rect x="36" y="388" width="210" height="44" rx="8" />
+              <text class="lbl" x="141" y="410">IngredientConflictEngine</text>
+            </g>
+            <g class="node n-fr4" data-node="arch_eng2">
+              <rect x="258" y="388" width="205" height="44" rx="8" />
+              <text class="lbl" x="360" y="410">PaoCalculator</text>
+            </g>
+            <g class="node n-fr3" data-node="arch_eng3">
+              <rect x="475" y="388" width="220" height="44" rx="8" />
+              <text class="lbl" x="585" y="410">StreakCalculator</text>
+            </g>
+
+            <!-- Client Layer 4 Nodes -->
+            <g class="node n-neutral" data-node="arch_ls">
+              <rect x="36" y="492" width="160" height="54" rx="9" />
+              <text class="lbl" x="116" y="513">LocalStorageService</text>
+              <text class="sublbl" x="116" y="531">JSON Store &amp; Snapshots</text>
+            </g>
+            <g class="node n-neutral" data-node="arch_fs">
+              <rect x="208" y="492" width="155" height="54" rx="9" />
+              <text class="lbl" x="285" y="513">FileStorageService</text>
+              <text class="sublbl" x="285" y="531">Sandboxed Media Dir</text>
+            </g>
+            <g class="node n-neutral" data-node="arch_sec">
+              <rect x="375" y="492" width="155" height="54" rx="9" />
+              <text class="lbl" x="452" y="513">SecurityService</text>
+              <text class="sublbl" x="452" y="531">AES-256-CBC &amp; PIN</text>
+            </g>
+            <g class="node n-neutral" data-node="arch_dio">
+              <rect x="542" y="492" width="154" height="54" rx="9" />
+              <text class="lbl" x="619" y="513">SyncApiService</text>
+              <text class="sublbl" x="619" y="531">Dio HTTP + TLS Client</text>
+            </g>
+
+            <g class="node n-fr5" data-node="arch_notif">
+              <rect x="36" y="568" width="210" height="52" rx="9" />
+              <text class="lbl" x="141" y="587">NotificationService</text>
+              <text class="sublbl" x="141" y="605">Reminders, Snooze, 14d PAO</text>
+            </g>
+            <g class="node n-fr2" data-node="arch_fb">
+              <rect x="258" y="568" width="215" height="52" rx="9" />
+              <text class="lbl" x="365" y="587">TimerFeedbackService</text>
+              <text class="sublbl" x="365" y="605">Wakelock, Audio, TTS, Haptic</text>
+            </g>
+            <g class="node n-neutral" data-node="arch_exp">
+              <rect x="485" y="568" width="210" height="52" rx="9" />
+              <text class="lbl" x="590" y="587">ExportService</text>
+              <text class="sublbl" x="590" y="605">CSV / PDF Report &amp; Share</text>
+            </g>
+
+            <g class="node n-db" data-node="arch_prefs">
+              <path class="cyl" d="M 36 664 L 36 720 A 102 8 0 0 0 241 720 L 241 664 Z" />
+              <ellipse cx="138" cy="664" rx="102" ry="8" />
+              <text class="lbl" x="138" y="688">SharedPreferences</text>
+              <text class="sublbl" x="138" y="706">Routines, Products, Logs</text>
+            </g>
+            <g class="node n-db" data-node="arch_aes">
+              <path class="cyl" d="M 255 664 L 255 720 A 107 8 0 0 0 470 720 L 470 664 Z" />
+              <ellipse cx="362" cy="664" rx="107" ry="8" />
+              <text class="lbl" x="362" y="688">Encrypted Sandbox</text>
+              <text class="sublbl" x="362" y="706">AES-256 Progress Photos</text>
+            </g>
+            <g class="node n-neutral" data-node="arch_os">
+              <rect x="484" y="656" width="212" height="72" rx="10" />
+              <text class="lbl" x="590" y="682">Device OS Platform</text>
+              <text class="sublbl" x="590" y="702">Biometrics, TTS, Notifications</text>
+            </g>
+
+            <!-- Backend Nodes -->
+            <g class="node n-neutral" data-node="be_fastapi">
+              <rect x="752" y="64" width="294" height="80" rx="10" />
+              <text class="lbl" x="899" y="88">FastAPI App &amp; Middleware</text>
+              <text class="sublbl" x="899" y="108">CORS + HSTS / No-Sniff / X-Frame</text>
+              <text class="sublbl" x="899" y="125">Optional Uvicorn TLS 1.3</text>
+            </g>
+
+            <g class="node n-fr2" data-node="be_routes">
+              <rect x="752" y="172" width="294" height="94" rx="10" />
+              <text class="lbl" x="899" y="196">APIRouter (/api/v1)</text>
+              <text class="sublbl" x="899" y="216">/health, /routines, /templates</text>
+              <text class="sublbl" x="899" y="233">/check-conflicts, /products</text>
+              <text class="sublbl" x="899" y="250">/logs, /logs/streaks, /sync</text>
+            </g>
+
+            <g class="node n-fr1" data-node="be_ctrl">
+              <rect x="752" y="294" width="294" height="112" rx="10" />
+              <text class="lbl" x="899" y="320">RoutineController</text>
+              <text class="sublbl" x="899" y="341">Last-Write-Wins Bi-Directional Sync</text>
+              <text class="sublbl" x="899" y="359">Server Conflict Rules &amp; Templates</text>
+              <text class="sublbl" x="899" y="377">PAO Expiry &amp; Streak Summaries</text>
+            </g>
+
+            <g class="node n-fr3" data-node="be_models">
+              <rect x="752" y="436" width="294" height="78" rx="10" />
+              <text class="lbl" x="899" y="460">Pydantic v2 &amp; Beanie ODM</text>
+              <text class="sublbl" x="899" y="480">RoutineDocument, ProductDocument</text>
+              <text class="sublbl" x="899" y="497">CompletionLogDocument</text>
+            </g>
+
+            <g class="node n-neutral" data-node="be_dbmgr">
+              <rect x="752" y="544" width="294" height="60" rx="10" />
+              <text class="lbl" x="899" y="566">DatabaseManager (Motor)</text>
+              <text class="sublbl" x="899" y="585">Connect / Ping / Auto-Fallback</text>
+            </g>
+
+            <g class="node n-db" data-node="be_mongo">
+              <path class="cyl" d="M 752 654 L 752 716 A 69 8 0 0 0 890 716 L 890 654 Z" />
+              <ellipse cx="821" cy="654" rx="69" ry="8" />
+              <text class="lbl" x="821" y="682">MongoDB</text>
+              <text class="sublbl" x="821" y="700">Primary DB</text>
+            </g>
+
+            <g class="node n-db" data-node="be_mem">
+              <path class="cyl" d="M 908 654 L 908 716 A 69 8 0 0 0 1046 716 L 1046 654 Z" />
+              <ellipse cx="977" cy="654" rx="69" ry="8" />
+              <text class="lbl" x="977" y="682">In-Memory</text>
+              <text class="sublbl" x="977" y="700">Fallback Store</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 3. UI FLOW DIAGRAM -->
+      <section class="card view-section" data-section="uiflow">
+        <div class="card-header">
+          <h2>3. UI Flow Diagram (Screens, Bottom Nav Tabs, Modals &amp; Dialogs)</h2>
+          <span class="badge">Navigation Map Across Flutter UI</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-3" class="flow" viewBox="0 0 1080 770" width="1020" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrowUI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge)" />
+              </marker>
+            </defs>
+
+            <!-- Top Launch & Lock Flow -->
+            <path class="edge" data-edge="3_1" d="M 540 62 L 540 86" marker-end="url(#arrowUI)" />
+            <path class="edge" data-edge="3_2" d="M 645 118 L 765 118" marker-end="url(#arrowUI)" />
+            <path class="edge" data-edge="3_3" d="M 885 144 L 885 216 L 675 216" marker-end="url(#arrowUI)" />
+            <path class="edge" d="M 540 150 L 540 192" marker-end="url(#arrowUI)" />
+
+            <!-- Shell to 4 Tabs -->
+            <path class="edge" data-edge="3_4a" d="M 540 242 L 540 264" />
+            <path class="edge" data-edge="3_4b" d="M 146 264 L 930 264" />
+            <path class="edge" data-edge="3_4c" d="M 146 264 L 146 288" marker-end="url(#arrowUI)" />
+            <path class="edge" d="M 407 264 L 407 288" marker-end="url(#arrowUI)" />
+            <path class="edge" d="M 664 264 L 664 288" marker-end="url(#arrowUI)" />
+            <path class="edge" d="M 930 264 L 930 288" marker-end="url(#arrowUI)" />
+
+            <!-- Tab 0 (Home) Sub-flows -->
+            <path class="edge" d="M 146 344 L 146 376" marker-end="url(#arrowUI)" />
+            <path class="edge" d="M 146 424 L 146 456" marker-end="url(#arrowUI)" />
+            <path class="edge" d="M 146 508 L 146 540" marker-end="url(#arrowUI)" />
+            <path class="edge" d="M 268 400 L 278 400 L 278 650 L 268 650" marker-end="url(#arrowUI)" />
+            <path class="edge" data-edge="3_5" d="M 24 316 L 10 316 L 10 650 L 24 650" marker-end="url(#arrowUI)" />
+            <path class="edge" data-edge="3_6" d="M 146 678 L 146 704" marker-end="url(#arrowUI)" />
+            <path class="edge dashed" data-edge="3_7" d="M 268 728 L 407 728 L 407 596" marker-end="url(#arrowUI)" />
+
+            <!-- Tab 1 (Progress) Sub-flows -->
+            <path class="edge" data-edge="3_8" d="M 407 344 L 407 376" marker-end="url(#arrowUI)" />
+            <path class="edge" data-edge="3_9" d="M 407 426 L 407 458" marker-end="url(#arrowUI)" />
+            <path class="edge" d="M 407 508 L 407 540" marker-end="url(#arrowUI)" />
+
+            <!-- Tab 2 (Shelf) Sub-flows -->
+            <path class="edge" d="M 664 344 L 664 376" marker-end="url(#arrowUI)" />
+            <path class="edge" d="M 664 426 L 664 458" marker-end="url(#arrowUI)" />
+            <path class="edge" d="M 664 510 L 664 542" marker-end="url(#arrowUI)" />
+
+            <!-- Tab 3 (Settings) Sub-flows -->
+            <path class="edge" d="M 930 344 L 930 376" marker-end="url(#arrowUI)" />
+            <path class="edge" d="M 930 426 L 930 458" marker-end="url(#arrowUI)" />
+            <path class="edge" d="M 930 510 L 930 542" marker-end="url(#arrowUI)" />
+            <path class="edge" d="M 930 592 L 930 624" marker-end="url(#arrowUI)" />
+
+            <!-- Labels -->
+            <rect class="edge-pill" x="676" y="104" width="60" height="16" rx="4" />
+            <text class="edge-lbl" x="706" y="116">Locked</text>
+            <rect class="edge-pill" x="748" y="202" width="66" height="16" rx="4" />
+            <text class="edge-lbl" x="781" y="214">Unlocked</text>
+            <rect class="edge-pill" x="546" y="158" width="64" height="16" rx="4" />
+            <text class="edge-lbl" x="578" y="170">Unlocked</text>
+            <rect class="edge-pill" x="285" y="714" width="110" height="16" rx="4" />
+            <text class="edge-lbl" x="340" y="726">Updates Progress</text>
+
+            <!-- Top Entry Nodes -->
+            <g class="node n-neutral" data-node="ui_launch">
+              <rect x="420" y="18" width="240" height="44" rx="22" />
+              <text class="lbl" x="540" y="40">App Entry (SkincareRoutineApp)</text>
+            </g>
+            <g class="node n-decision" data-node="ui_lockgate">
+              <polygon points="540,86 645,118 540,150 435,118" />
+              <text class="lbl" x="540" y="118">isLocked?</text>
+            </g>
+            <g class="node n-neutral" data-node="ui_lock">
+              <rect x="765" y="92" width="240" height="52" rx="10" />
+              <text class="lbl" x="885" y="110">AppLockScreen</text>
+              <text class="sublbl" x="885" y="128">4-Digit PIN / Biometric</text>
+            </g>
+            <g class="node n-neutral" data-node="ui_shell">
+              <rect x="405" y="192" width="270" height="50" rx="10" />
+              <text class="lbl" x="540" y="210">MainShellScreen</text>
+              <text class="sublbl" x="540" y="228">BotanicalBottomNavBar (IndexedStack)</text>
+            </g>
+
+            <!-- 4 Tab Root Screens -->
+            <g class="node n-fr1" data-node="ui_home">
+              <rect x="24" y="288" width="244" height="56" rx="10" />
+              <text class="lbl" x="146" y="308">Tab 0: HomeDashboardScreen</text>
+              <text class="sublbl" x="146" y="326">Streak, PAO Banner &amp; Routine Cards</text>
+            </g>
+            <g class="node n-fr3" data-node="ui_progress">
+              <rect x="290" y="288" width="235" height="56" rx="10" />
+              <text class="lbl" x="407" y="308">Tab 1: ProgressScreen</text>
+              <text class="sublbl" x="407" y="326">Calendar, Logs &amp; Photos</text>
+            </g>
+            <g class="node n-fr4" data-node="ui_shelf">
+              <rect x="547" y="288" width="235" height="56" rx="10" />
+              <text class="lbl" x="664" y="308">Tab 2: ProductShelfScreen</text>
+              <text class="sublbl" x="664" y="326">Cosmetic Inventory &amp; PAO</text>
+            </g>
+            <g class="node n-neutral" data-node="ui_settings">
+              <rect x="804" y="288" width="252" height="56" rx="10" />
+              <text class="lbl" x="930" y="308">Tab 3: SettingsScreen</text>
+              <text class="sublbl" x="930" y="326">Prefs, Reminders, PIN &amp; Sync</text>
+            </g>
+
+            <!-- Tab 0 Children -->
+            <g class="node n-warn" data-node="ui_crash">
+              <rect x="24" y="376" width="244" height="48" rx="10" />
+              <text class="lbl" x="146" y="394">Crash Recovery Card</text>
+              <text class="sublbl" x="146" y="411">Resume or Discard Session</text>
+            </g>
+            <g class="node n-fr1" data-node="ui_builder">
+              <rect x="24" y="456" width="244" height="52" rx="10" />
+              <text class="lbl" x="146" y="474">RoutineBuilderScreen</text>
+              <text class="sublbl" x="146" y="492">FAB (+) / Edit + ConflictAlertBanner</text>
+            </g>
+            <g class="node n-fr1" data-node="ui_stepsheet">
+              <rect x="24" y="540" width="244" height="50" rx="10" />
+              <text class="lbl" x="146" y="558">Step Editor Bottom Sheet</text>
+              <text class="sublbl" x="146" y="575">Duration, Category, Ingredients</text>
+            </g>
+            <g class="node n-fr2" data-node="ui_timer">
+              <rect x="24" y="622" width="244" height="56" rx="10" />
+              <text class="lbl" x="146" y="642">ActiveTimerScreen</text>
+              <text class="sublbl" x="146" y="660">Ring Timer, +30s/+1m, Pause, Skip</text>
+            </g>
+            <g class="node n-fr3" data-node="ui_logmodal">
+              <rect x="24" y="704" width="244" height="48" rx="10" />
+              <text class="lbl" x="146" y="722">CompletionLogModal (Sheet)</text>
+              <text class="sublbl" x="146" y="739">Mood Emoji, Notes &amp; Photo</text>
+            </g>
+
+            <!-- Tab 1 Children -->
+            <g class="node n-fr3" data-node="ui_cal">
+              <rect x="290" y="376" width="235" height="50" rx="10" />
+              <text class="lbl" x="407" y="394">Streak Cards &amp; TableCalendar</text>
+              <text class="sublbl" x="407" y="411">Filter Logs by Selected Day</text>
+            </g>
+            <g class="node n-fr3" data-node="ui_slider">
+              <rect x="290" y="458" width="235" height="50" rx="10" />
+              <text class="lbl" x="407" y="476">BeforeAfterSlider</text>
+              <text class="sublbl" x="407" y="493">Decrypted Photo Comparison</text>
+            </g>
+            <g class="node n-neutral" data-node="ui_export">
+              <rect x="290" y="540" width="235" height="54" rx="10" />
+              <text class="lbl" x="407" y="559">CSV / PDF Export Actions</text>
+              <text class="sublbl" x="407" y="577">Generate &amp; Share via share_plus</text>
+            </g>
+
+            <!-- Tab 2 Children -->
+            <g class="node n-fr4" data-node="ui_paolist">
+              <rect x="547" y="376" width="235" height="50" rx="10" />
+              <text class="lbl" x="664" y="394">Product Cards &amp; PAO Badges</text>
+              <text class="sublbl" x="664" y="411">Active / Expiring Soon / Expired</text>
+            </g>
+            <g class="node n-fr4" data-node="ui_prodsheet">
+              <rect x="547" y="458" width="235" height="52" rx="10" />
+              <text class="lbl" x="664" y="476">Add/Edit Product Bottom Sheet</text>
+              <text class="sublbl" x="664" y="494">Opened Date &amp; PAO Months (1-60)</text>
+            </g>
+            <g class="node n-fr4" data-node="ui_paobanner">
+              <rect x="547" y="542" width="235" height="50" rx="10" />
+              <text class="lbl" x="664" y="560">PAO Expiry Alert Sync</text>
+              <text class="sublbl" x="664" y="577">Home Banner &amp; 14d Push Notif</text>
+            </g>
+
+            <!-- Tab 3 Children -->
+            <g class="node n-neutral" data-node="ui_prefs">
+              <rect x="804" y="376" width="252" height="50" rx="10" />
+              <text class="lbl" x="930" y="394">Theme &amp; Feedback Switches</text>
+              <text class="sublbl" x="930" y="411">Dark Mode, Sound, TTS, Vibration</text>
+            </g>
+            <g class="node n-fr5" data-node="ui_timepick">
+              <rect x="804" y="458" width="252" height="52" rx="10" />
+              <text class="lbl" x="930" y="476">TimePicker &amp; Snooze Buttons</text>
+              <text class="sublbl" x="930" y="494">AM/PM Reminder + 15m/30m/1h</text>
+            </g>
+            <g class="node n-neutral" data-node="ui_pindlg">
+              <rect x="804" y="542" width="252" height="50" rx="10" />
+              <text class="lbl" x="930" y="560">PIN Setup Dialog &amp; Biometric</text>
+              <text class="sublbl" x="930" y="577">4-Digit PIN AlertDialog</text>
+            </g>
+            <g class="node n-neutral" data-node="ui_syncpanel">
+              <rect x="804" y="624" width="252" height="50" rx="10" />
+              <text class="lbl" x="930" y="642">Cloud Sync Controls</text>
+              <text class="sublbl" x="930" y="659">Toggle + Manual Sync Trigger</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 4A. BACKEND FLOW: STARTUP, MIDDLEWARE & ROUTING -->
+      <section class="card view-section" data-section="backendflow">
+        <div class="card-header">
+          <h2>4A. Backend Flow — Lifespan Startup, Security Middleware &amp; API Routing</h2>
+          <span class="badge">FastAPI + Motor/Beanie + In-Memory Fallback</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-4a" class="flow" viewBox="0 0 1080 730" width="1020" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrowBE1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge)" />
+              </marker>
+            </defs>
+
+            <!-- Zones -->
+            <rect class="lane-box" x="16" y="16" width="288" height="696" />
+            <text class="lane-title" x="32" y="38">Server Lifespan (Startup)</text>
+
+            <rect class="lane-box" x="320" y="16" width="744" height="696" />
+            <text class="lane-title" x="336" y="38">HTTP Request &amp; Endpoint Execution Pipeline</text>
+
+            <!-- Lifespan Edges -->
+            <path class="edge" d="M 160 100 L 160 126" marker-end="url(#arrowBE1)" />
+            <path class="edge" d="M 160 172 L 160 198" marker-end="url(#arrowBE1)" />
+            <path class="edge" d="M 160 248 L 160 274" marker-end="url(#arrowBE1)" />
+            <path class="edge" d="M 65 304 L 48 304 L 48 358 L 94 358 L 94 378" marker-end="url(#arrowBE1)" />
+            <path class="edge" d="M 255 304 L 272 304 L 272 358 L 230 358 L 230 378" marker-end="url(#arrowBE1)" />
+            <path class="edge" d="M 95 430 L 95 450 L 145 450 L 145 468" marker-end="url(#arrowBE1)" />
+            <path class="edge" d="M 229 430 L 229 450 L 175 450 L 175 468" marker-end="url(#arrowBE1)" />
+
+            <!-- Request Pipeline Edges -->
+            <path class="edge" data-edge="4a_1" d="M 680 90 L 680 114" marker-end="url(#arrowBE1)" />
+            <path class="edge" data-edge="4a_2" d="M 680 160 L 680 184" marker-end="url(#arrowBE1)" />
+            <path class="edge" data-edge="4a_3" d="M 680 230 L 680 254" marker-end="url(#arrowBE1)" />
+
+            <!-- Router Fan-Out -->
+            <path class="edge" data-edge="4a_4a" d="M 680 300 L 680 322" />
+            <path class="edge" data-edge="4a_4b" d="M 417 322 L 960 322" />
+            <path class="edge" d="M 417 322 L 417 346" marker-end="url(#arrowBE1)" />
+            <path class="edge" d="M 597 322 L 597 346" marker-end="url(#arrowBE1)" />
+            <path class="edge" d="M 777 322 L 777 346" marker-end="url(#arrowBE1)" />
+            <path class="edge" data-edge="4a_4c" d="M 960 322 L 960 346" marker-end="url(#arrowBE1)" />
+
+            <path class="edge" d="M 417 410 L 417 444" marker-end="url(#arrowBE1)" />
+            <path class="edge" d="M 597 410 L 597 444" marker-end="url(#arrowBE1)" />
+            <path class="edge" d="M 777 410 L 777 444" marker-end="url(#arrowBE1)" />
+            <path class="edge" data-edge="4a_5" d="M 960 410 L 960 444" marker-end="url(#arrowBE1)" />
+
+            <!-- Merge to Storage Switch -->
+            <path class="edge" data-edge="4a_6a" d="M 597 500 L 597 518 L 960 518 L 960 500" />
+            <path class="edge" d="M 777 500 L 777 518" />
+            <path class="edge" data-edge="4a_6b" d="M 687 518 L 687 537" marker-end="url(#arrowBE1)" />
+
+            <!-- Storage Switch Branches -->
+            <path class="edge" data-edge="4a_7" d="M 577 566 L 500 566 L 500 628" marker-end="url(#arrowBE1)" />
+            <path class="edge dashed" d="M 797 566 L 874 566 L 874 628" marker-end="url(#arrowBE1)" />
+
+            <!-- Edge Labels -->
+            <rect class="edge-pill" x="32" y="324" width="32" height="16" rx="4" />
+            <text class="edge-lbl" x="48" y="336">Yes</text>
+            <rect class="edge-pill" x="246" y="324" width="52" height="16" rx="4" />
+            <text class="edge-lbl" x="272" y="336">Offline</text>
+            <rect class="edge-pill" x="492" y="552" width="60" height="16" rx="4" />
+            <text class="edge-lbl" x="522" y="564">MongoDB</text>
+            <rect class="edge-pill" x="820" y="552" width="56" height="16" rx="4" />
+            <text class="edge-lbl" x="848" y="564">Fallback</text>
+
+            <!-- Lifespan Nodes -->
+            <g class="node n-neutral" data-node="be_flow_start">
+              <rect x="35" y="54" width="250" height="46" rx="10" />
+              <text class="lbl" x="160" y="77">Uvicorn / FastAPI Entry (main.py)</text>
+            </g>
+            <g class="node n-neutral" data-node="be_flow_tls">
+              <rect x="35" y="126" width="250" height="46" rx="10" />
+              <text class="lbl" x="160" y="143">Load Settings (.env)</text>
+              <text class="sublbl" x="160" y="160">Optional TLS 1.3 SSL Cert/Key</text>
+            </g>
+            <g class="node n-neutral" data-node="be_flow_conn">
+              <rect x="35" y="198" width="250" height="50" rx="10" />
+              <text class="lbl" x="160" y="216">DatabaseManager.connect()</text>
+              <text class="sublbl" x="160" y="234">Motor Async Ping (3s timeout)</text>
+            </g>
+            <g class="node n-decision" data-node="be_flow_dbq">
+              <polygon points="160,274 255,304 160,334 65,304" />
+              <text class="lbl" x="160" y="304">MongoDB Up?</text>
+            </g>
+            <g class="node n-fr1" data-node="be_flow_beanie">
+              <rect x="32" y="378" width="124" height="52" rx="9" />
+              <text class="lbl" x="94" y="397">Beanie ODM</text>
+              <text class="sublbl" x="94" y="415">is_connected=True</text>
+            </g>
+            <g class="node n-fr4" data-node="be_flow_memmode">
+              <rect x="168" y="378" width="124" height="52" rx="9" />
+              <text class="lbl" x="230" y="397">In-Memory</text>
+              <text class="sublbl" x="230" y="415">Fallback Mode</text>
+            </g>
+            <g class="node n-fr2" data-node="be_flow_ready">
+              <rect x="35" y="468" width="250" height="46" rx="10" />
+              <text class="lbl" x="160" y="491">Ready (GET /api/v1/health)</text>
+            </g>
+
+            <!-- Request Pipeline Nodes -->
+            <g class="node n-neutral" data-node="be_flow_req">
+              <rect x="560" y="46" width="240" height="44" rx="22" />
+              <text class="lbl" x="680" y="68">Incoming HTTP / HTTPS Request</text>
+            </g>
+            <g class="node n-neutral" data-node="be_flow_mw">
+              <rect x="520" y="114" width="320" height="46" rx="10" />
+              <text class="lbl" x="680" y="131">CORS &amp; Security Headers Middleware</text>
+              <text class="sublbl" x="680" y="148">HSTS, X-Content-Type-Options, X-Frame</text>
+            </g>
+            <g class="node n-neutral" data-node="be_flow_pyd">
+              <rect x="535" y="184" width="290" height="46" rx="10" />
+              <text class="lbl" x="680" y="207">Pydantic v2 Request Validation</text>
+            </g>
+            <g class="node n-fr2" data-node="be_flow_router">
+              <rect x="545" y="254" width="270" height="46" rx="10" />
+              <text class="lbl" x="680" y="277">APIRouter (/api/v1)</text>
+            </g>
+
+            <!-- Route Groups -->
+            <g class="node n-fr1" data-node="be_flow_g1">
+              <rect x="335" y="346" width="165" height="64" rx="10" />
+              <text class="lbl" x="417" y="368">Stateless Checks</text>
+              <text class="sublbl" x="417" y="388">/templates &amp; /conflicts</text>
+            </g>
+            <g class="node n-fr1" data-node="be_flow_g2">
+              <rect x="515" y="346" width="165" height="64" rx="10" />
+              <text class="lbl" x="597" y="368">Routines &amp; Shelf</text>
+              <text class="sublbl" x="597" y="388">/routines &amp; /products</text>
+            </g>
+            <g class="node n-fr3" data-node="be_flow_g3">
+              <rect x="695" y="346" width="165" height="64" rx="10" />
+              <text class="lbl" x="777" y="368">Logs &amp; Streaks</text>
+              <text class="sublbl" x="777" y="388">/logs &amp; /logs/streaks</text>
+            </g>
+            <g class="node n-fr2" data-node="be_flow_g4">
+              <rect x="875" y="346" width="170" height="64" rx="10" />
+              <text class="lbl" x="960" y="368">Cloud Sync</text>
+              <text class="sublbl" x="960" y="388">POST /api/v1/sync</text>
+            </g>
+
+            <!-- Controller Handlers -->
+            <g class="node n-fr1" data-node="be_flow_rules">
+              <rect x="335" y="444" width="165" height="56" rx="10" />
+              <text class="lbl" x="417" y="465">Conflict Rules (6)</text>
+              <text class="sublbl" x="417" y="483">&amp; Starter Templates</text>
+            </g>
+            <g class="node n-fr4" data-node="be_flow_crud">
+              <rect x="515" y="444" width="165" height="56" rx="10" />
+              <text class="lbl" x="597" y="465">LWW Upsert / Delete</text>
+              <text class="sublbl" x="597" y="483">+ PAO Expiry Calc</text>
+            </g>
+            <g class="node n-fr3" data-node="be_flow_streaks">
+              <rect x="695" y="444" width="165" height="56" rx="10" />
+              <text class="lbl" x="777" y="465">Log Upsert &amp;</text>
+              <text class="sublbl" x="777" y="483">calculate_streaks()</text>
+            </g>
+            <g class="node n-fr2" data-node="be_flow_syncall">
+              <rect x="875" y="444" width="170" height="56" rx="10" />
+              <text class="lbl" x="960" y="465">RoutineController</text>
+              <text class="sublbl" x="960" y="483">.sync_all()</text>
+            </g>
+
+            <!-- Dual Storage Switch -->
+            <g class="node n-decision" data-node="be_flow_switch">
+              <polygon points="687,537 797,566 687,595 577,566" />
+              <text class="lbl" x="687" y="566">is_connected?</text>
+            </g>
+            <g class="node n-db" data-node="be_flow_mongo">
+              <path class="cyl" d="M 390 636 L 390 688 A 110 8 0 0 0 610 688 L 610 636 Z" />
+              <ellipse cx="500" cy="636" rx="110" ry="8" />
+              <text class="lbl" x="500" y="660">MongoDB Collections</text>
+              <text class="sublbl" x="500" y="677">routines, products, logs</text>
+            </g>
+            <g class="node n-db" data-node="be_flow_mem">
+              <path class="cyl" d="M 764 636 L 764 688 A 110 8 0 0 0 984 688 L 984 636 Z" />
+              <ellipse cx="874" cy="636" rx="110" ry="8" />
+              <text class="lbl" x="874" y="660">In-Memory Dicts</text>
+              <text class="sublbl" x="874" y="677">_mem_routines / products / logs</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 4B. BACKEND FLOW: BI-DIRECTIONAL LWW SYNC & CONFLICT RESOLUTION -->
+      <section class="card view-section" data-section="backendflow">
+        <div class="card-header">
+          <h2>4B. Backend Flow — Bi-Directional Last-Write-Wins Sync &amp; Tombstone Resolution</h2>
+          <span class="badge">POST /api/v1/sync + RoutineController</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-4b" class="flow" viewBox="0 0 1080 640" width="1020" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrowBE2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge)" />
+              </marker>
+            </defs>
+
+            <rect class="lane-box" x="18" y="16" width="504" height="608" />
+            <text class="lane-title" x="34" y="40">RoutineController.sync_all() Pipeline</text>
+
+            <rect class="lane-box" x="544" y="16" width="518" height="608" />
+            <text class="lane-title" x="560" y="40">Per-Record Last-Write-Wins (LWW) &amp; Enrichment</text>
+
+            <!-- Left Panel Edges -->
+            <path class="edge" data-edge="4b_1" d="M 270 104 L 270 132" marker-end="url(#arrowBE2)" />
+            <path class="edge" data-edge="4b_9" d="M 270 186 L 270 214" marker-end="url(#arrowBE2)" />
+            <path class="edge" data-edge="4b_10" d="M 270 266 L 270 295" marker-end="url(#arrowBE2)" />
+            <path class="edge" data-edge="4b_11" d="M 165 326 L 140 326 L 140 396" marker-end="url(#arrowBE2)" />
+            <path class="edge" d="M 375 326 L 395 326 L 395 396" marker-end="url(#arrowBE2)" />
+            <path class="edge" data-edge="4b_12" d="M 140 446 L 140 464 L 250 464 L 250 478" marker-end="url(#arrowBE2)" />
+            <path class="edge" d="M 395 446 L 395 464 L 290 464 L 290 478" marker-end="url(#arrowBE2)" />
+            <path class="edge" data-edge="4b_13" d="M 270 528 L 270 558" marker-end="url(#arrowBE2)" />
+
+            <!-- Cross-panel call to LWW -->
+            <path class="edge dashed" data-edge="4b_2" d="M 420 159 L 532 159 L 532 80 L 665 80" marker-end="url(#arrowBE2)" />
+
+            <!-- Right Panel Edges -->
+            <path class="edge" data-edge="4b_3" d="M 802 104 L 802 132" marker-end="url(#arrowBE2)" />
+            <path class="edge" data-edge="4b_4" d="M 802 180 L 802 210" marker-end="url(#arrowBE2)" />
+            <path class="edge" d="M 702 240 L 652 240 L 652 308" marker-end="url(#arrowBE2)" />
+            <path class="edge" data-edge="4b_5" d="M 902 240 L 915 240 L 915 300" marker-end="url(#arrowBE2)" />
+            <path class="edge" data-edge="4b_6" d="M 815 332 L 785 332 L 785 410" marker-end="url(#arrowBE2)" />
+            <path class="edge" d="M 1015 332 L 1030 332 L 1030 388 L 984 388 L 984 410" marker-end="url(#arrowBE2)" />
+            <path class="edge" d="M 652 356 L 652 484 L 760 484 L 760 502" marker-end="url(#arrowBE2)" />
+            <path class="edge" data-edge="4b_7" d="M 785 460 L 785 502" marker-end="url(#arrowBE2)" />
+            <path class="edge" d="M 984 460 L 984 484 L 845 484 L 845 502" marker-end="url(#arrowBE2)" />
+
+            <!-- Labels -->
+            <rect class="edge-pill" x="128" y="346" width="28" height="16" rx="4" />
+            <text class="edge-lbl" x="142" y="358">Yes</text>
+            <rect class="edge-pill" x="380" y="346" width="24" height="16" rx="4" />
+            <text class="edge-lbl" x="392" y="358">No</text>
+            <rect class="edge-pill" x="488" y="108" width="88" height="16" rx="4" />
+            <text class="edge-lbl" x="532" y="120">For each item</text>
+            <rect class="edge-pill" x="636" y="262" width="24" height="16" rx="4" />
+            <text class="edge-lbl" x="648" y="274">No</text>
+            <rect class="edge-pill" x="901" y="262" width="28" height="16" rx="4" />
+            <text class="edge-lbl" x="915" y="274">Yes</text>
+            <rect class="edge-pill" x="771" y="358" width="28" height="16" rx="4" />
+            <text class="edge-lbl" x="785" y="370">Yes</text>
+            <rect class="edge-pill" x="992" y="358" width="24" height="16" rx="4" />
+            <text class="edge-lbl" x="1004" y="370">No</text>
+
+            <!-- Left Panel Nodes -->
+            <g class="node n-fr2" data-node="sync_in">
+              <rect x="135" y="56" width="270" height="48" rx="10" />
+              <text class="lbl" x="270" y="74">SyncPayloadRequestSchema</text>
+              <text class="sublbl" x="270" y="91">user_id, last_synced_at, items</text>
+            </g>
+            <g class="node n-fr1" data-node="sync_upsert">
+              <rect x="120" y="132" width="300" height="54" rx="10" />
+              <text class="lbl" x="270" y="151">Upsert Incoming Items</text>
+              <text class="sublbl" x="270" y="169">Routines, Products &amp; Logs (LWW)</text>
+            </g>
+            <g class="node n-neutral" data-node="sync_fetch">
+              <rect x="120" y="214" width="300" height="52" rx="10" />
+              <text class="lbl" x="270" y="233">Fetch All User Records</text>
+              <text class="sublbl" x="270" y="250">include_deleted=True (Tombstones)</text>
+            </g>
+            <g class="node n-decision" data-node="sync_since">
+              <polygon points="270,295 375,326 270,357 165,326" />
+              <text class="lbl" x="270" y="326">last_synced_at Set?</text>
+            </g>
+            <g class="node n-fr4" data-node="sync_delta">
+              <rect x="35" y="396" width="210" height="50" rx="10" />
+              <text class="lbl" x="140" y="414">Delta Filter</text>
+              <text class="sublbl" x="140" y="431">updated_at &gt;= last_synced_at</text>
+            </g>
+            <g class="node n-neutral" data-node="sync_full">
+              <rect x="295" y="396" width="200" height="50" rx="10" />
+              <text class="lbl" x="395" y="414">Full Snapshot</text>
+              <text class="sublbl" x="395" y="431">Return All User Records</text>
+            </g>
+            <g class="node n-fr3" data-node="sync_streak">
+              <rect x="120" y="478" width="300" height="50" rx="10" />
+              <text class="lbl" x="270" y="496">calculate_streaks()</text>
+              <text class="sublbl" x="270" y="513">Active Logs Only (is_deleted=False)</text>
+            </g>
+            <g class="node n-fr2" data-node="sync_out">
+              <rect x="120" y="558" width="300" height="52" rx="10" />
+              <text class="lbl" x="270" y="577">SyncPayloadResponseSchema</text>
+              <text class="sublbl" x="270" y="595">synced_at, items, streak_summary</text>
+            </g>
+
+            <!-- Right Panel Nodes -->
+            <g class="node n-neutral" data-node="lww_in">
+              <rect x="665" y="56" width="275" height="48" rx="10" />
+              <text class="lbl" x="802" y="74">Incoming Record</text>
+              <text class="sublbl" x="802" y="91">client_id + UTC updated_at</text>
+            </g>
+            <g class="node n-neutral" data-node="lww_find">
+              <rect x="665" y="132" width="275" height="48" rx="10" />
+              <text class="lbl" x="802" y="150">Lookup (user_id, client_id)</text>
+              <text class="sublbl" x="802" y="167">MongoDB or _mem_* Store</text>
+            </g>
+            <g class="node n-decision" data-node="lww_exists">
+              <polygon points="802,210 902,240 802,270 702,240" />
+              <text class="lbl" x="802" y="240">Record Exists?</text>
+            </g>
+            <g class="node n-fr1" data-node="lww_insert">
+              <rect x="565" y="308" width="175" height="48" rx="10" />
+              <text class="lbl" x="652" y="332">Insert New Record</text>
+            </g>
+            <g class="node n-decision" data-node="lww_cmp">
+              <polygon points="915,300 1015,332 915,364 815,332" />
+              <text class="lbl" x="915" y="332">incoming &gt;= existing?</text>
+            </g>
+            <g class="node n-fr1" data-node="lww_overwrite">
+              <rect x="710" y="410" width="150" height="50" rx="10" />
+              <text class="lbl" x="785" y="428">Overwrite Server</text>
+              <text class="sublbl" x="785" y="445">Client Wins</text>
+            </g>
+            <g class="node n-fr4" data-node="lww_keep">
+              <rect x="918" y="410" width="132" height="50" rx="10" />
+              <text class="lbl" x="984" y="428">Keep Server</text>
+              <text class="sublbl" x="984" y="445">Server Wins</text>
+            </g>
+            <g class="node n-fr3" data-node="lww_enrich">
+              <rect x="645" y="502" width="315" height="66" rx="10" />
+              <text class="lbl" x="802" y="523">Compute Response Enrichment</text>
+              <text class="sublbl" x="802" y="541">Routine: conflict_alerts | Product: PAO</text>
+              <text class="sublbl" x="802" y="556">Soft-Delete Tombstone: is_deleted=True</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 4. FR TRACEABILITY TABLE -->
+      <section class="card view-section" data-section="matrix">
+        <div class="card-header">
+          <h2>4. Functional Requirements Traceability Matrix</h2>
+          <span class="badge">FR-1 to FR-5</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>FR ID</th>
+                <th>Functional Requirement</th>
+                <th>Flutter Components</th>
+                <th>Backend API Endpoints</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>FR-1.1 &amp; FR-1.2</strong></td>
+                <td>Create, edit, soft-delete Morning/Evening/Custom routines; add &amp; reorder steps (10s–30m, ingredients)</td>
+                <td><code>RoutineBloc</code>, <code>RoutineBuilderScreen</code>, <code>RoutineRepository</code></td>
+                <td><code>GET/POST/DELETE /api/v1/routines</code></td>
+              </tr>
+              <tr>
+                <td><strong>FR-1.3</strong></td>
+                <td>Active ingredient conflict detection (<code>warning</code> / <code>highRisk</code>)</td>
+                <td><code>IngredientConflictEngine.checkConflicts</code>, <code>ConflictAlertBanner</code></td>
+                <td><code>POST /api/v1/routines/check-conflicts</code></td>
+              </tr>
+              <tr>
+                <td><strong>FR-1.4</strong></td>
+                <td>Starter routine templates seeded/imported for new users</td>
+                <td><code>ImportStarterTemplatesEvent</code>, <code>StarterTemplates</code></td>
+                <td><code>GET /api/v1/routines/templates</code></td>
+              </tr>
+              <tr>
+                <td><strong>FR-2.1 – FR-2.4</strong></td>
+                <td>Countdown timer (start, pause, resume, skip, +time), wakelock, sound/TTS/vibration, auto vs. manual advance</td>
+                <td><code>TimerBloc</code>, <code>ActiveTimerScreen</code>, <code>TimerFeedbackService</code></td>
+                <td>Client-side real-time engine + crash snapshot</td>
+              </tr>
+              <tr>
+                <td><strong>FR-3.1 – FR-3.3</strong></td>
+                <td>Completion logs, skin mood/notes, current &amp; longest streaks, calendar view, AES-256-CBC encrypted before/after photos</td>
+                <td><code>ProgressBloc</code>, <code>CompletionLogModal</code>, <code>ProgressScreen</code>, <code>StreakCalculator</code>, <code>LogRepository</code></td>
+                <td><code>GET/POST /api/v1/logs</code>, <code>GET /api/v1/logs/streaks</code></td>
+              </tr>
+              <tr>
+                <td><strong>FR-4.1 &amp; FR-4.2</strong></td>
+                <td>Product shelf CRUD, PAO expiry calculation (<code>active</code>, <code>expiringSoon</code> &le; 14d, <code>expired</code>), 14-day pre-expiry alerts</td>
+                <td><code>ShelfBloc</code>, <code>ProductShelfScreen</code>, <code>PaoCalculator</code>, <code>NotificationService</code></td>
+                <td><code>GET/POST/DELETE /api/v1/products</code></td>
+              </tr>
+              <tr>
+                <td><strong>FR-5.1 &amp; FR-5.2</strong></td>
+                <td>Daily Morning/Night reminders &amp; Smart Snooze (15m, 30m, 1h)</td>
+                <td><code>NotificationService</code>, <code>HomeDashboardScreen</code>, <code>SettingsScreen</code></td>
+                <td>Local device notification scheduler</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- SIDEBAR INSPECTOR & LEGEND -->
+    <aside>
+      <div class="panel">
+        <h3>Node Legend</h3>
+        <div class="legend-grid">
+          <div class="leg-item"><span class="swatch" style="background:var(--accent-soft);border-color:var(--accent)"></span>FR-1 Routines</div>
+          <div class="leg-item"><span class="swatch" style="background:var(--info-soft);border-color:var(--info)"></span>FR-2 Timer</div>
+          <div class="leg-item"><span class="swatch" style="background:var(--purple-soft);border-color:var(--purple)"></span>FR-3 Progress</div>
+          <div class="leg-item"><span class="swatch" style="background:var(--accent-2-soft);border-color:var(--accent-2)"></span>FR-4 PAO / Gate</div>
+          <div class="leg-item"><span class="swatch" style="background:var(--danger-soft);border-color:var(--danger)"></span>FR-5 Alerts</div>
+          <div class="leg-item"><span class="swatch" style="background:var(--surface-alt);border-color:var(--border)"></span>Shell / Backend</div>
+        </div>
+      </div>
+
+      <div class="panel" id="inspector">
+        <h3>Node Inspector</h3>
+        <div class="detail-empty">Click any box, database cylinder, or decision diamond in any diagram to inspect its layer, FR ID, Flutter classes, and API endpoints.</div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const NODE_DETAILS = {
+      launch: { fr: "Startup", title: "App Launch (main.dart)", desc: "Cold-starts SkincareRoutineApp with local-first initialization so startup is never blocked by network calls.", files: "flutter_app/lib/main.dart", api: "None" },
+      init: { fr: "Offline-First", title: "Initialize Storage & Notifications", desc: "Opens SharedPreferences, runs schema migration, and initializes local notification channels & timezones.", files: "LocalStorageService, NotificationService", api: "None" },
+      lockcheck: { fr: "Security Gate", title: "App Lock Check", desc: "Checks whether PIN or biometric app lock is enabled in SettingsCubit on launch.", files: "SettingsCubit, MainShellScreen", api: "None" },
+      lockscreen: { fr: "Security Gate", title: "AppLockScreen", desc: "Verifies 4-digit salted SHA-256 PIN or device biometrics before granting access to MainShellScreen.", files: "app_lock_screen.dart, SecurityService", api: "None" },
+      shell: { fr: "Navigation", title: "MainShellScreen", desc: "Hosts Home, Progress, Products, and Settings tabs; triggers crash-recovery check and background cloud sync.", files: "main_shell_screen.dart", api: "POST /api/v1/sync (background)" },
+      recovery: { fr: "Recovery", title: "Crash Snapshot Check", desc: "Inspects persisted ActiveTimerSnapshot to see if a previous timer session was interrupted.", files: "TimerBloc.CheckCrashRecoveryEvent", api: "None" },
+      recoverybanner: { fr: "Recovery", title: "Crash Recovery Banner", desc: "Lets the user restore an interrupted timer step right where they left off, or discard the snapshot.", files: "home_dashboard_screen.dart", api: "None" },
+      home: { fr: "Hub", title: "HomeDashboardScreen", desc: "Central hub showing saved routines, PAO expiry alert banner, crash recovery banner, and quick snooze controls.", files: "home_dashboard_screen.dart", api: "None" },
+      fr1: { fr: "FR-1.1 – FR-1.4", title: "Routine Builder & Conflict Engine", desc: "Create/edit/reorder Morning, Evening, or Custom routines, import starter templates, and validate active ingredients.", files: "RoutineBloc, RoutineBuilderScreen, IngredientConflictEngine", api: "/api/v1/routines, /templates, /check-conflicts" },
+      fr2: { fr: "FR-2.1 – FR-2.4", title: "Active Step Countdown Timer", desc: "200ms timestamp-accurate timer with pause/resume, skip, +time, wakelock, sound/TTS/vibration, and auto/manual advance.", files: "TimerBloc, ActiveTimerScreen, TimerFeedbackService", api: "None (local real-time)" },
+      fr3: { fr: "FR-3.1 – FR-3.3", title: "Progress Logs, Streaks & Photos", desc: "Log completed routines with mood & notes, compute streaks/calendar markers, encrypt photos (AES-256-CBC), and export CSV/PDF.", files: "ProgressBloc, CompletionLogModal, ProgressScreen, StreakCalculator", api: "GET/POST /api/v1/logs, /logs/streaks" },
+      fr4: { fr: "FR-4.1 – FR-4.2", title: "Product Shelf & PAO Expiry Tracker", desc: "Track cosmetic products, opened dates, and PAO months (1–60) to surface active, expiring soon (<=14d), and expired alerts.", files: "ShelfBloc, ProductShelfScreen, PaoCalculator", api: "GET/POST/DELETE /api/v1/products" },
+      fr5: { fr: "FR-5.1 – FR-5.2", title: "Daily Reminders & Smart Snooze", desc: "Schedule daily morning/night routine reminders and snooze alerts by 15m, 30m, or 1h from the app or notification banner.", files: "NotificationService, HomeDashboardScreen", api: "None (device scheduler)" },
+      localdb: { fr: "Persistence", title: "LocalStorageService", desc: "Stores routines, products, logs, settings, and timer snapshots in SharedPreferences plus encrypted photos in sandboxed files.", files: "local_storage_service.dart, file_storage_service.dart", api: "None" },
+      sync: { fr: "Cloud Sync", title: "SyncRepository (Last-Write-Wins)", desc: "Optionally synchronizes local routines, products, and completion logs with the FastAPI server using timestamps.", files: "sync_repository.dart, sync_api_service.dart", api: "POST /api/v1/sync" },
+      backend: { fr: "Backend", title: "FastAPI + MongoDB / In-Memory", desc: "Beanie ODM persistence with automatic in-memory fallback when MongoDB is unavailable.", files: "backend/app/routes/routine_routes.py, routine_controller.py", api: "/api/v1/*" },
+
+      rload: { fr: "FR-1.1", title: "LoadRoutinesEvent", desc: "Loads persisted routines from LocalStorageService on startup and evaluates ingredient conflicts per routine.", files: "routine_bloc.dart", api: "GET /api/v1/routines" },
+      rempty: { fr: "FR-1.4", title: "Empty Routine Check", desc: "Checks whether the user has any saved routines; seeds starter templates if empty.", files: "RoutineRepository.loadRoutines", api: "GET /api/v1/routines/templates" },
+      seed: { fr: "FR-1.4", title: "StarterTemplates", desc: "Provides ready-to-use Morning/Evening skincare routine templates for new users.", files: "starter_templates.dart, ImportStarterTemplatesEvent", api: "GET /api/v1/routines/templates" },
+      rlist: { fr: "FR-1.1", title: "Routine Cards", desc: "Displays routines with step counts, conflict indicators, edit actions, and Start Timer button.", files: "home_dashboard_screen.dart", api: "None" },
+      builder: { fr: "FR-1.1", title: "RoutineBuilderScreen", desc: "UI for creating, editing, or deleting Morning, Evening, or Custom routines and setting auto-advance/reminder time.", files: "routine_builder_screen.dart", api: "POST/DELETE /api/v1/routines" },
+      steps: { fr: "FR-1.2", title: "Step Configuration & Reorder", desc: "Add, edit, or drag-reorder steps with product category, product name, active ingredients, and duration (10s–30m).", files: "ReorderRoutineStepsEvent, routine_model.dart", api: "POST /api/v1/routines" },
+      conflict: { fr: "FR-1.3", title: "IngredientConflictEngine", desc: "Checks all step pairs against IngredientRules.conflictMatrix (e.g., Retinol + AHA/BHA, Vitamin C + Benzoyl Peroxide).", files: "domain_engines.dart, ingredient_rules.dart", api: "POST /api/v1/routines/check-conflicts" },
+      hasconflict: { fr: "FR-1.3", title: "Conflict Evaluation", desc: "Branches to display warning or highRisk alerts when incompatible active ingredients are detected in the same routine.", files: "RoutineBloc._buildConflictMap", api: "None" },
+      alertbanner: { fr: "FR-1.3", title: "ConflictAlertBanner", desc: "Displays severity badge, conflicting pair explanation, and actionable recommendation to the user.", files: "conflict_alert_banner.dart", api: "None" },
+      saveroutine: { fr: "FR-1.1", title: "SaveRoutineEvent", desc: "Normalizes step order indices, persists routine locally, updates conflict map, and updates reminder schedule.", files: "routine_bloc.dart, routine_repository.dart", api: "POST /api/v1/routines" },
+      scheddaily: { fr: "FR-5.1", title: "Schedule Daily Reminder", desc: "If reminderTime is configured on the routine, schedules a recurring daily notification via NotificationService.", files: "notification_service.dart", api: "None" },
+
+      starttimer: { fr: "FR-2.1", title: "StartRoutineTimerEvent", desc: "Initializes step 0, computes targetEndEpochMs, persists ActiveTimerSnapshot, and starts the 200ms ticker.", files: "timer_bloc.dart", api: "None" },
+      wakeon: { fr: "FR-2.3", title: "Screen Wakelock", desc: "Enables WakelockPlus while the timer is active so the screen stays awake during wet-handed skincare application.", files: "timer_feedback_service.dart", api: "None" },
+      running: { fr: "FR-2.1", title: "TimerRunning", desc: "Checks system clock every 200ms against targetEndEpochMs to maintain +/-0.5s accuracy across background/sleep.", files: "timer_bloc.dart", api: "None" },
+      paused: { fr: "FR-2.1", title: "TimerPaused", desc: "Freezes remainingSeconds and updates persisted snapshot until user taps Resume.", files: "PauseTimerEvent, ResumeTimerEvent", api: "None" },
+      addskip: { fr: "FR-2.2", title: "+Time & Skip Controls", desc: "AddTimeEvent extends targetEndEpochMs; SkipStepEvent completes the current step immediately.", files: "AddTimeEvent, SkipStepEvent", api: "None" },
+      feedback: { fr: "FR-2.3", title: "Step Complete Feedback", desc: "Plays alert tone, speaks next step via FlutterTts, and triggers haptic vibration based on SettingsCubit.", files: "TimerFeedbackService.notifyStepComplete", api: "None" },
+      moresteps: { fr: "FR-2.4", title: "Remaining Steps Check", desc: "Determines whether another step remains in the routine or all steps are finished.", files: "timer_bloc.dart", api: "None" },
+      routinedone: { fr: "FR-2.1", title: "TimerCompleted", desc: "Disables wakelock, clears crash snapshot, plays completion feedback, and emits total elapsed time + products used.", files: "TimerBloc, TimerFeedbackService.notifyRoutineComplete", api: "None" },
+      logmodal2: { fr: "FR-3.3", title: "CompletionLogModal", desc: "Automatically opens after routine completion to log skin condition, notes, and optional progress photo.", files: "completion_log_modal.dart", api: "POST /api/v1/logs" },
+      autoadv: { fr: "FR-2.4", title: "Auto-Advance Check", desc: "If autoAdvance is enabled, starts next step automatically; otherwise pauses for user confirmation.", files: "ToggleAutoAdvanceEvent", api: "None" },
+      waitmanual: { fr: "FR-2.4", title: "TimerWaitingManualAdvance", desc: "Waits for ConfirmManualAdvanceEvent when user prefers manual progression between steps.", files: "ConfirmManualAdvanceEvent", api: "None" },
+      nextstep: { fr: "FR-2.4", title: "Advance to Next Step", desc: "Increments stepIndex, sets new targetEndEpochMs, persists snapshot, and resumes TimerRunning.", files: "timer_bloc.dart", api: "None" },
+
+      modal: { fr: "FR-3.3", title: "CompletionLogModal", desc: "Captures completed routine session details immediately after TimerCompleted.", files: "completion_log_modal.dart", api: "None" },
+      inputs: { fr: "FR-3.3", title: "Mood, Notes & Products", desc: "Records skin condition emoji, free-text notes, elapsed duration, and list of products applied.", files: "completion_log_model.dart", api: "None" },
+      photoopt: { fr: "FR-3.1", title: "Attach Photo Check", desc: "Optional step allowing the user to take or pick a progress selfie.", files: "completion_log_modal.dart", api: "None" },
+      encrypt: { fr: "FR-3.1", title: "AES-256-CBC Photo Encryption", desc: "Encrypts raw image bytes with AES-256-CBC and stores them in the app's sandboxed directory.", files: "LogRepository, SecurityService, FileStorageService", api: "None" },
+      savelog: { fr: "FR-3.3", title: "SaveCompletionLogEvent", desc: "Persists CompletionLog locally and triggers streak/calendar recalculation.", files: "progress_bloc.dart", api: "POST /api/v1/logs" },
+      calcstreak: { fr: "FR-3.2", title: "StreakCalculator", desc: "Computes current streak, longest streak, total completions, and groups logs by calendar day.", files: "domain_engines.dart", api: "GET /api/v1/logs/streaks" },
+      progressui: { fr: "FR-3.1 & FR-3.2", title: "ProgressScreen", desc: "Displays streak stat cards, TableCalendar view, daily log list, and decrypted BeforeAfterSlider comparison.", files: "progress_and_shelf_screen.dart, before_after_slider.dart", api: "None" },
+      exportfiles: { fr: "Export", title: "ExportService (CSV / PDF)", desc: "Generates shareable CSV or PDF reports of routines, shelf products, and completion logs.", files: "export_service.dart, ExportCsvEvent, ExportPdfEvent", api: "None" },
+
+      shelfui: { fr: "FR-4.1", title: "ProductShelfScreen", desc: "Manage cosmetic inventory with brand, name, category, active ingredients, opened date, and PAO months (1–60).", files: "progress_and_shelf_screen.dart", api: "GET /api/v1/products" },
+      saveprod: { fr: "FR-4.1", title: "SaveProductEvent", desc: "Persists product updates via ProductRepository and refreshes ShelfBloc expiring/expired counts.", files: "shelf_bloc.dart, product_repository.dart", api: "POST /api/v1/products" },
+      evalpao: { fr: "FR-4.2", title: "PaoCalculator.evaluateExpiry", desc: "Adds paoMonths to openedDate (preserving month-end days) and computes days remaining.", files: "domain_engines.dart", api: "None" },
+      paocheck: { fr: "FR-4.2", title: "PAO Status Classification", desc: "Classifies each product into active (>14 days), expiringSoon (0–14 days), or expired (<0 days).", files: "product_model.dart, PaoCalculator", api: "None" },
+      paoactive: { fr: "FR-4.2", title: "Status: active", desc: "Product is within safe usage window (> 14 days remaining).", files: "ExpiryStatus.active", api: "None" },
+      paosoon: { fr: "FR-4.2", title: "Status: expiringSoon", desc: "Product expires within 14 days; highlighted in Shelf and Home alert banner.", files: "ExpiryStatus.expiringSoon", api: "None" },
+      paoexp: { fr: "FR-4.2", title: "Status: expired", desc: "Product has passed its PAO expiry date; flagged for replacement.", files: "ExpiryStatus.expired", api: "None" },
+      schedpao: { fr: "FR-4.2", title: "PAO Alerts & 14-Day Notification", desc: "Schedules a local push notification 14 days prior to expiryDate and updates Home PAO alert banner.", files: "NotificationService.scheduleProductExpiryAlert", api: "None" },
+
+      dailytrig: { fr: "FR-5.1", title: "Daily Routine Reminder", desc: "Triggers recurring local notification at the configured Morning/Night HH:mm time.", files: "NotificationService.scheduleDailyRoutineReminder", api: "None" },
+      homesnooze: { fr: "FR-5.2", title: "Home Quick Snooze Sheet", desc: "Allows snoozing directly from HomeDashboardScreen by 15m, 30m, or 1h.", files: "home_dashboard_screen.dart", api: "None" },
+      notifbanner: { fr: "FR-5.1 & FR-5.2", title: "Local Notification Banner", desc: "Presents notification with interactive Snooze 15m, Snooze 30m, and Snooze 1h action buttons.", files: "notification_service.dart", api: "None" },
+      notifact: { fr: "FR-5.2", title: "Notification Action Router", desc: "Handles user tap: either open the app to start a routine or trigger a snooze action.", files: "NotificationService._onNotificationAction", api: "None" },
+      snoozepick: { fr: "FR-5.2", title: "Snooze Delay Selection", desc: "Selects 15-minute, 30-minute, or 1-hour delay duration.", files: "SNOOZE_15M / SNOOZE_30M / SNOOZE_60M", api: "None" },
+      schedsnooze: { fr: "FR-5.2", title: "scheduleSnooze", desc: "Schedules a one-shot zonedSchedule reminder for the selected future offset.", files: "NotificationService.scheduleSnooze", api: "None" },
+      launchtimer: { fr: "FR-2.1", title: "Open App & Launch Timer", desc: "Returns user to the dashboard/timer flow to begin their skincare routine.", files: "MainShellScreen, ActiveTimerScreen", api: "None" },
+
+      /* Architecture Nodes */
+      arch_shell: { fr: "Architecture — UI", title: "MainShellScreen & AppLockScreen", desc: "Top-level navigation shell with bottom bar and PIN/biometric gate.", files: "main_shell_screen.dart, app_lock_screen.dart", api: "None" },
+      arch_home: { fr: "Architecture — UI", title: "HomeDashboard & RoutineBuilder", desc: "Displays routine cards, banners, and step/ingredient editing UI.", files: "home_dashboard_screen.dart, routine_builder_screen.dart", api: "None" },
+      arch_timer_ui: { fr: "Architecture — UI", title: "ActiveTimerScreen & CompletionLogModal", desc: "Guided countdown UI with large bottom controls and post-routine logging sheet.", files: "active_timer_screen.dart, completion_log_modal.dart", api: "None" },
+      arch_tabs_ui: { fr: "Architecture — UI", title: "Progress, Shelf & Settings Screens", desc: "Analytics calendar, before/after comparison, PAO shelf inventory, and preferences.", files: "progress_and_shelf_screen.dart, settings_screen.dart", api: "None" },
+      arch_rbloc: { fr: "Architecture — BLoC", title: "RoutineBloc", desc: "Manages routine state, starter template seeding, step reordering, and conflict alert maps.", files: "flutter_app/lib/logic/routine_bloc.dart", api: "/api/v1/routines*" },
+      arch_tbloc: { fr: "Architecture — BLoC", title: "TimerBloc", desc: "Timestamp-accurate countdown state machine with crash snapshot recovery.", files: "flutter_app/lib/logic/timer_bloc.dart", api: "None" },
+      arch_pbloc: { fr: "Architecture — BLoC", title: "ProgressBloc", desc: "Manages completion logs, streaks, day grouping, encrypted photos, and CSV/PDF exports.", files: "flutter_app/lib/logic/progress_bloc.dart", api: "/api/v1/logs*" },
+      arch_sbloc: { fr: "Architecture — BLoC", title: "ShelfBloc", desc: "Manages cosmetic shelf items and expiringSoon / expired badge counts.", files: "flutter_app/lib/logic/shelf_bloc.dart", api: "/api/v1/products*" },
+      arch_scubit: { fr: "Architecture — Cubit", title: "SettingsCubit", desc: "Manages Dark Mode, Sound/TTS/Vibration, PIN/Biometric lock state, and Cloud Sync.", files: "flutter_app/lib/logic/settings_cubit.dart", api: "POST /api/v1/sync" },
+      arch_rrepo: { fr: "Architecture — Data", title: "RoutineRepository", desc: "Persists routines locally, loads starter templates, and updates daily reminders.", files: "flutter_app/lib/repositories/routine_repository.dart", api: "/api/v1/routines" },
+      arch_lrepo: { fr: "Architecture — Data", title: "LogRepository", desc: "Stores completion logs locally and encrypts/decrypts progress photos.", files: "flutter_app/lib/repositories/log_repository.dart", api: "/api/v1/logs" },
+      arch_prepo: { fr: "Architecture — Data", title: "ProductRepository", desc: "Stores product shelf items, computes PAO status, and schedules 14-day expiry alerts.", files: "flutter_app/lib/repositories/product_repository.dart", api: "/api/v1/products" },
+      arch_syncrepo: { fr: "Architecture — Data", title: "SyncRepository", desc: "Orchestrates bi-directional Last-Write-Wins merging between local JSON and FastAPI.", files: "flutter_app/lib/repositories/sync_repository.dart", api: "POST /api/v1/sync" },
+      arch_eng1: { fr: "Domain Engine", title: "IngredientConflictEngine", desc: "Pure Dart rule engine evaluating active ingredient pairs against conflictMatrix.", files: "flutter_app/lib/logic/domain_engines.dart", api: "POST /api/v1/routines/check-conflicts" },
+      arch_eng2: { fr: "Domain Engine", title: "PaoCalculator", desc: "Pure Dart PAO calculator computing expiry dates and active/expiringSoon/expired states.", files: "flutter_app/lib/logic/domain_engines.dart", api: "None" },
+      arch_eng3: { fr: "Domain Engine", title: "StreakCalculator", desc: "Pure Dart calculator computing current streak, longest streak, and calendar groupings.", files: "flutter_app/lib/logic/domain_engines.dart", api: "GET /api/v1/logs/streaks" },
+      arch_ls: { fr: "Service", title: "LocalStorageService", desc: "SharedPreferences wrapper with schema migration and crash snapshot persistence.", files: "flutter_app/lib/services/local_storage_service.dart", api: "None" },
+      arch_fs: { fr: "Service", title: "FileStorageService", desc: "Sandboxed directory manager for encrypted progress photos and exported files.", files: "flutter_app/lib/services/file_storage_service.dart", api: "None" },
+      arch_sec: { fr: "Service", title: "SecurityService", desc: "Handles AES-256-CBC photo encryption, salted SHA-256 PIN hashing, and local_auth biometrics.", files: "flutter_app/lib/services/security_service.dart", api: "None" },
+      arch_dio: { fr: "Service", title: "SyncApiService (Dio)", desc: "HTTP client configured with trusted root SecurityContext for TLS 1.3 sync requests.", files: "flutter_app/lib/services/sync_api_service.dart", api: "/api/v1/health, /sync" },
+      arch_notif: { fr: "Service", title: "NotificationService", desc: "Local push notifications for AM/PM reminders, 15m/30m/1h snooze, and 14d PAO alerts.", files: "flutter_app/lib/services/notification_service.dart", api: "None" },
+      arch_fb: { fr: "Service", title: "TimerFeedbackService", desc: "Controls WakelockPlus, AudioPlayers/SystemSound, FlutterTts voice prompts, and Vibration.", files: "flutter_app/lib/services/timer_feedback_service.dart", api: "None" },
+      arch_exp: { fr: "Service", title: "ExportService", desc: "Formats routines, products, and completion logs into CSV and PDF documents.", files: "flutter_app/lib/services/export_service.dart", api: "None" },
+      arch_prefs: { fr: "Storage", title: "SharedPreferences", desc: "Offline-first JSON storage for all routines, products, completion logs, and app settings.", files: "SharedPreferences", api: "None" },
+      arch_aes: { fr: "Storage", title: "Encrypted Sandbox Directory", desc: "Stores AES-256-CBC encrypted progress photos isolated from public photo galleries.", files: "App Documents Directory", api: "None" },
+      arch_os: { fr: "Platform", title: "Device OS APIs", desc: "Android/iOS native capabilities: local_auth biometrics, TTS, vibration, wakelock, notifications.", files: "Platform Channels", api: "None" },
+      be_fastapi: { fr: "Backend — Entry", title: "FastAPI App & Security Middleware", desc: "Configures CORS, adds HSTS / X-Content-Type-Options / X-Frame-Options headers, and optional TLS 1.3.", files: "backend/app/main.py", api: "All endpoints" },
+      be_routes: { fr: "Backend — Routes", title: "FastAPI APIRouter (/api/v1)", desc: "Exposes REST endpoints for health, routines, templates, conflict checking, products, logs, streaks, and sync.", files: "backend/app/routes/routine_routes.py", api: "/api/v1/*" },
+      be_ctrl: { fr: "Backend — Logic", title: "RoutineController", desc: "Implements server-side conflict rules, PAO expiry evaluation, streak math, and Last-Write-Wins sync.", files: "backend/app/controllers/routine_controller.py", api: "/api/v1/*" },
+      be_models: { fr: "Backend — Models", title: "Pydantic v2 & Beanie ODM", desc: "Validates payloads and defines MongoDB document schemas with soft-delete & updated_at fields.", files: "backend/app/schemas/routine_schema.py, routine_model.py", api: "All endpoints" },
+      be_dbmgr: { fr: "Backend — DB", title: "DatabaseManager", desc: "Connects AsyncIOMotorClient and initializes Beanie; falls back gracefully to in-memory storage if MongoDB is down.", files: "backend/app/config/database.py", api: "GET /api/v1/health" },
+      be_mongo: { fr: "Database", title: "MongoDB", desc: "Primary persistent document database storing routines, products, and completion_logs collections.", files: "skincare_routine_db", api: "All CRUD & Sync" },
+      be_mem: { fr: "Database", title: "In-Memory Fallback Store", desc: "Automatic zero-config fallback dictionary store when MongoDB is unreachable.", files: "routine_controller.py", api: "All CRUD & Sync" },
+
+      /* UI Flow Nodes */
+      ui_launch: { fr: "UI Entry", title: "SkincareRoutineApp", desc: "Root MaterialApp configured with light/dark Botanical theme from SettingsCubit.", files: "flutter_app/lib/main.dart", api: "None" },
+      ui_lockgate: { fr: "UI Gate", title: "App Lock Gate", desc: "Checks SettingsCubit.state.isLocked to decide whether to show AppLockScreen or MainShellScreen.", files: "main_shell_screen.dart", api: "None" },
+      ui_lock: { fr: "UI Screen", title: "AppLockScreen", desc: "4-digit PIN entry and automatic biometric prompt; unlocks into MainShellScreen.", files: "app_lock_screen.dart", api: "None" },
+      ui_shell: { fr: "UI Shell", title: "MainShellScreen", desc: "IndexedStack + BotanicalBottomNavBar switching cleanly among Home, Progress, Products, and Settings.", files: "main_shell_screen.dart", api: "None" },
+      ui_home: { fr: "UI Tab 0", title: "HomeDashboardScreen", desc: "Shows Crash Recovery Card, Streak Banner, PAO Expiry Alert Banner, Routine Cards, and FAB (+).", files: "home_dashboard_screen.dart", api: "None" },
+      ui_progress: { fr: "UI Tab 1", title: "ProgressScreen", desc: "Displays streak cards, TableCalendar, selected-day completion logs, BeforeAfterSlider, and CSV/PDF export.", files: "progress_and_shelf_screen.dart", api: "None" },
+      ui_shelf: { fr: "UI Tab 2", title: "ProductShelfScreen", desc: "Lists skincare products with PAO expiry status badges and opens Add/Edit Product bottom sheet.", files: "progress_and_shelf_screen.dart", api: "None" },
+      ui_settings: { fr: "UI Tab 3", title: "SettingsScreen", desc: "Controls Dark Mode, Sound/TTS/Vibration, AM/PM reminders, snooze buttons, PIN/Biometric, and Cloud Sync.", files: "settings_screen.dart", api: "None" },
+      ui_crash: { fr: "UI Banner", title: "Crash Recovery Card", desc: "Appears at top of Home when an unfinished ActiveTimerSnapshot is found; restores into ActiveTimerScreen.", files: "home_dashboard_screen.dart", api: "None" },
+      ui_builder: { fr: "UI Screen", title: "RoutineBuilderScreen", desc: "Pushed from Home FAB (+) or routine Edit icon; supports step reordering and live ConflictAlertBanner.", files: "routine_builder_screen.dart", api: "POST /api/v1/routines" },
+      ui_stepsheet: { fr: "UI Bottom Sheet", title: "Step Editor Bottom Sheet", desc: "Modal bottom sheet inside RoutineBuilderScreen for setting product name, category, ingredients, and duration.", files: "routine_builder_screen.dart", api: "None" },
+      ui_timer: { fr: "UI Screen", title: "ActiveTimerScreen", desc: "Pushed when starting or restoring a routine; provides circular countdown and >=48dp bottom controls.", files: "active_timer_screen.dart", api: "None" },
+      ui_logmodal: { fr: "UI Bottom Sheet", title: "CompletionLogModal", desc: "Non-dismissible modal bottom sheet opened automatically when TimerCompleted fires.", files: "completion_log_modal.dart", api: "POST /api/v1/logs" },
+      ui_cal: { fr: "UI Section", title: "Streak Cards & TableCalendar", desc: "Interactive calendar highlighting days with completed routines and filtering daily log entries.", files: "progress_and_shelf_screen.dart", api: "None" },
+      ui_slider: { fr: "UI Widget", title: "BeforeAfterSlider", desc: "Interactive draggable comparison slider rendering decrypted progress photos side-by-side.", files: "before_after_slider.dart", api: "None" },
+      ui_export: { fr: "UI Action", title: "CSV / PDF Export", desc: "Triggers ExportCsvEvent / ExportPdfEvent and opens native share sheet.", files: "progress_bloc.dart, export_service.dart", api: "None" },
+      ui_paolist: { fr: "UI Section", title: "Product Cards & PAO Badges", desc: "Color-coded badges showing active, expiringSoon (<=14d), and expired status.", files: "progress_and_shelf_screen.dart", api: "None" },
+      ui_prodsheet: { fr: "UI Bottom Sheet", title: "Add/Edit Product Bottom Sheet", desc: "Form sheet for product details, opened date picker, and PAO months (1–60).", files: "progress_and_shelf_screen.dart", api: "POST /api/v1/products" },
+      ui_paobanner: { fr: "UI Sync", title: "PAO Expiry Alert Sync", desc: "Updates Home expiry banner and schedules 14-day pre-expiry local notifications.", files: "home_dashboard_screen.dart, notification_service.dart", api: "None" },
+      ui_prefs: { fr: "UI Controls", title: "Theme & Feedback Switches", desc: "Toggle switches immediately persisted via SettingsCubit.", files: "settings_screen.dart", api: "None" },
+      ui_timepick: { fr: "UI Dialog", title: "TimePicker & Snooze Buttons", desc: "Material TimePicker dialog for AM/PM reminders plus 15m / 30m / 1h snooze buttons.", files: "settings_screen.dart", api: "None" },
+      ui_pindlg: { fr: "UI Dialog", title: "PIN Setup Dialog & Biometric", desc: "AlertDialog prompting for a 4-digit PIN and enabling local_auth biometric unlock.", files: "settings_screen.dart", api: "None" },
+      ui_syncpanel: { fr: "UI Controls", title: "Cloud Sync Controls", desc: "Enables optional Cloud Sync, displays lastSyncedAt timestamp, and triggers manual sync.", files: "settings_screen.dart", api: "POST /api/v1/sync" },
+
+      /* Backend Flow Nodes */
+      be_flow_start: { fr: "Backend — Lifespan", title: "Uvicorn / FastAPI Entry", desc: "Starts FastAPI app with lifespan hook and configures CORS + security headers.", files: "backend/app/main.py", api: "All endpoints" },
+      be_flow_tls: { fr: "Backend — Security", title: "Settings & Optional TLS 1.3", desc: "Reads .env settings via pydantic-settings; enables TLS 1.3 when ssl_certfile and ssl_keyfile are provided.", files: "backend/app/config/database.py, main.py", api: "HTTPS / TLS 1.3" },
+      be_flow_conn: { fr: "Backend — DB", title: "DatabaseManager.connect()", desc: "Creates AsyncIOMotorClient with 3s selection timeout and runs admin.command('ping').", files: "backend/app/config/database.py", api: "GET /api/v1/health" },
+      be_flow_dbq: { fr: "Backend — DB", title: "MongoDB Reachability Check", desc: "Routes persistence to MongoDB via Beanie ODM if ping succeeds, otherwise switches to In-Memory Fallback.", files: "backend/app/config/database.py", api: "GET /api/v1/health" },
+      be_flow_beanie: { fr: "Backend — MongoDB", title: "Beanie ODM Mode", desc: "Initializes RoutineDocument, ProductDocument, and CompletionLogDocument; sets is_connected=True.", files: "backend/app/models/routine_model.py", api: "storage_mode: mongodb" },
+      be_flow_memmode: { fr: "Backend — Fallback", title: "In-Memory Fallback Mode", desc: "Runs cleanly without MongoDB using RoutineController._mem_* dictionaries.", files: "backend/app/controllers/routine_controller.py", api: "storage_mode: in_memory_fallback" },
+      be_flow_ready: { fr: "Backend — Health", title: "Health Endpoint Ready", desc: "Exposes server status, database_connected boolean, and active storage_mode.", files: "backend/app/routes/routine_routes.py", api: "GET /api/v1/health" },
+      be_flow_req: { fr: "Backend — Pipeline", title: "Incoming HTTP / HTTPS Request", desc: "Requests sent from Flutter SyncApiService (Dio) or API clients.", files: "sync_api_service.dart", api: "/api/v1/*" },
+      be_flow_mw: { fr: "Backend — Security", title: "CORS & Security Middleware", desc: "Applies CORS policy and injects Strict-Transport-Security, X-Content-Type-Options: nosniff, and X-Frame-Options: DENY.", files: "backend/app/main.py", api: "All responses" },
+      be_flow_pyd: { fr: "Backend — Validation", title: "Pydantic v2 Schema Validation", desc: "Validates incoming JSON payloads and enforces field constraints (e.g., pao_months 1-60, step duration 10-1800s).", files: "backend/app/schemas/routine_schema.py", api: "All POST endpoints" },
+      be_flow_router: { fr: "Backend — Routing", title: "FastAPI APIRouter (/api/v1)", desc: "Dispatches requests to stateless rule handlers, CRUD handlers, streak calculator, or LWW sync.", files: "backend/app/routes/routine_routes.py", api: "/api/v1/*" },
+      be_flow_g1: { fr: "FR-1.3 & FR-1.4", title: "Stateless Checks", desc: "Handles starter template retrieval and ingredient conflict checking without requiring DB writes.", files: "routine_routes.py", api: "GET /routines/templates, POST /routines/check-conflicts" },
+      be_flow_g2: { fr: "FR-1 & FR-4", title: "Routines & Products Routes", desc: "Lists, upserts, and soft-deletes routines and cosmetic shelf products.", files: "routine_routes.py", api: "GET/POST/DELETE /routines, /products" },
+      be_flow_g3: { fr: "FR-3.2 & FR-3.3", title: "Logs & Streaks Routes", desc: "Lists/saves completion logs and computes streak summaries.", files: "routine_routes.py", api: "GET/POST /logs, GET /logs/streaks" },
+      be_flow_g4: { fr: "NFR-3.2", title: "Cloud Sync Route", desc: "Executes bi-directional Last-Write-Wins sync across routines, products, and logs.", files: "routine_routes.py", api: "POST /api/v1/sync" },
+      be_flow_rules: { fr: "FR-1.3 & FR-1.4", title: "Conflict Rules & Starter Templates", desc: "Evaluates 6 INGREDIENT_CONFLICT_RULES (HIGH_RISK / WARNING) and builds Basic Morning/Night templates.", files: "routine_controller.py", api: "/templates, /check-conflicts" },
+      be_flow_crud: { fr: "Controller", title: "LWW Upsert, Soft-Delete & PAO", desc: "Applies updated_at comparison on upserts, sets is_deleted=True tombstones on delete, and computes PAO expiry.", files: "routine_controller.py", api: "/routines, /products" },
+      be_flow_streaks: { fr: "FR-3.2", title: "Log Upsert & Streak Calculator", desc: "Persists logs via LWW and calculates current_streak, longest_streak, and total_completions.", files: "routine_controller.py", api: "/logs, /logs/streaks" },
+      be_flow_syncall: { fr: "Sync Engine", title: "RoutineController.sync_all()", desc: "Orchestrates batch upserts, tombstone-inclusive reads, delta filtering, and streak calculation.", files: "routine_controller.py", api: "POST /api/v1/sync" },
+      be_flow_switch: { fr: "Persistence Switch", title: "DatabaseManager.is_connected?", desc: "Transparently directs every read, write, and soft-delete to MongoDB or the in-memory store.", files: "routine_controller.py", api: "All persisted endpoints" },
+      be_flow_mongo: { fr: "Database", title: "MongoDB Collections", desc: "Beanie documents: routines, products, and completion_logs indexed by user_id and client_id.", files: "routine_model.py", api: "MongoDB" },
+      be_flow_mem: { fr: "Fallback Store", title: "In-Memory Dictionaries", desc: "_mem_routines, _mem_products, and _mem_logs keyed by 'user_id:client_id'.", files: "routine_controller.py", api: "In-memory" },
+
+      sync_in: { fr: "Sync Step 1", title: "SyncPayloadRequestSchema", desc: "Receives user_id, optional last_synced_at timestamp, and client lists of routines, products, and logs.", files: "routine_schema.py", api: "POST /api/v1/sync" },
+      sync_upsert: { fr: "Sync Step 2", title: "Upsert Incoming Items", desc: "Assigns payload.user_id to every incoming record and runs upsert_routine/product/log with LWW.", files: "RoutineController.sync_all", api: "POST /api/v1/sync" },
+      sync_fetch: { fr: "Sync Step 3", title: "Fetch All User Records", desc: "Reads all routines, products, and logs with include_deleted=True so soft-delete tombstones propagate.", files: "RoutineController.sync_all", api: "POST /api/v1/sync" },
+      sync_since: { fr: "Sync Step 4", title: "Delta Sync Check", desc: "Checks whether the client supplied a last_synced_at timestamp.", files: "RoutineController.sync_all", api: "POST /api/v1/sync" },
+      sync_delta: { fr: "Sync Step 4a", title: "Delta Filter", desc: "Filters routines, products, and logs to only records with updated_at >= last_synced_at.", files: "RoutineController.sync_all", api: "POST /api/v1/sync" },
+      sync_full: { fr: "Sync Step 4b", title: "Full Snapshot", desc: "Returns all user records when last_synced_at is null (initial sync).", files: "RoutineController.sync_all", api: "POST /api/v1/sync" },
+      sync_streak: { fr: "Sync Step 5", title: "Calculate Streak Summary", desc: "Loads active (is_deleted=False) logs and computes current/longest streak and total completions.", files: "RoutineController.calculate_streaks", api: "POST /api/v1/sync" },
+      sync_out: { fr: "Sync Step 6", title: "SyncPayloadResponseSchema", desc: "Returns synced_at UTC timestamp, merged deltas, and updated streak_summary to the Flutter client.", files: "routine_schema.py", api: "POST /api/v1/sync" },
+
+      lww_in: { fr: "LWW Step 1", title: "Incoming Record", desc: "Normalizes created_at / updated_at / completed_at to UTC (defaults to utc_now() if missing).", files: "routine_controller.py", api: "All upsert endpoints" },
+      lww_find: { fr: "LWW Step 2", title: "Lookup by (user_id, client_id)", desc: "Queries MongoDB document or _mem_* dictionary key 'user_id:client_id'.", files: "routine_controller.py", api: "All upsert endpoints" },
+      lww_exists: { fr: "LWW Step 3", title: "Record Exists?", desc: "Determines whether to insert a brand-new record or resolve conflict with an existing record.", files: "routine_controller.py", api: "All upsert endpoints" },
+      lww_insert: { fr: "LWW Step 3a", title: "Insert New Record", desc: "Inserts the incoming record directly into MongoDB or _mem_* store.", files: "routine_controller.py", api: "All upsert endpoints" },
+      lww_cmp: { fr: "LWW Step 3b", title: "Timestamp Comparison", desc: "Compares UTC timestamps: incoming_updated >= existing_updated.", files: "routine_controller.py", api: "All upsert endpoints" },
+      lww_overwrite: { fr: "Client Wins", title: "Overwrite Server Record", desc: "Updates existing MongoDB document or memory entry with incoming fields (including is_deleted tombstones).", files: "routine_controller.py", api: "All upsert endpoints" },
+      lww_keep: { fr: "Server Wins", title: "Keep Server Record", desc: "Discards stale client update and returns the newer server record to the client.", files: "routine_controller.py", api: "All upsert endpoints" },
+      lww_enrich: { fr: "Response Enrichment", title: "Compute Derived Fields", desc: "Attaches conflict_alerts to routines, PAO expiry_date/days_remaining/expiry_status to products, and preserves tombstones.", files: "routine_controller.py", api: "All responses" }
+    };
+
+    const tabs = document.querySelectorAll('.tab');
+    const sections = document.querySelectorAll('.view-section');
+    const inspector = document.getElementById('inspector');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const view = tab.dataset.view;
+        sections.forEach(sec => {
+          sec.classList.toggle('hidden', view !== 'all' && sec.dataset.section !== view);
+        });
+      });
+    });
+
+    document.querySelectorAll('.node').forEach(node => {
+      node.addEventListener('click', () => {
+        document.querySelectorAll('.node.selected').forEach(n => n.classList.remove('selected'));
+        node.classList.add('selected');
+        const info = NODE_DETAILS[node.dataset.node];
+        if (!info) return;
+        inspector.innerHTML = `
+          <h3>Node Inspector</h3>
+          <span class="detail-fr">${info.fr}</span>
+          <div class="detail-title">${info.title}</div>
+          <p class="detail-desc">${info.desc}</p>
+          <div class="detail-meta">
+            <div><strong>Flutter / Source:</strong> <code>${info.files}</code></div>
+            <div><strong>Backend API:</strong> <code>${info.api}</code></div>
+          </div>
+        `;
+      });
+    });
+
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      themeBtn.textContent = document.body.classList.contains('dark') ? 'Light Mode' : 'Dark Mode';
+    });
+
+    const flowToggleBtn = document.getElementById('flowToggleBtn');
+    flowToggleBtn.addEventListener('click', () => {
+      const enabled = document.body.classList.toggle('animate-flow');
+      flowToggleBtn.classList.toggle('active', enabled);
+      flowToggleBtn.textContent = enabled ? 'Flow Lines: ON' : 'Flow Lines: OFF';
+    });
+
+    let zoomPct = 100;
+    const applyZoom = () => {
+      document.querySelectorAll('svg.flow').forEach(svg => {
+        svg.style.width = zoomPct + '%';
+        svg.style.maxWidth = zoomPct > 100 ? 'none' : '1020px';
+      });
+      document.getElementById('zoomReset').textContent = zoomPct + '%';
+    };
+    document.getElementById('zoomIn').addEventListener('click', () => { zoomPct = Math.min(180, zoomPct + 15); applyZoom(); });
+    document.getElementById('zoomOut').addEventListener('click', () => { zoomPct = Math.max(60, zoomPct - 15); applyZoom(); });
+    document.getElementById('zoomReset').addEventListener('click', () => { zoomPct = 100; applyZoom(); });
+
+    /* ---------------- ANIMATED FLOW SIMULATOR ---------------- */
+    const SCENARIOS = {
+      e2e: {
+        section: 'sysflow',
+        steps: [
+          { svg: 'svg-1a', node: 'launch', edges: [], label: 'App cold-starts offline-first' },
+          { svg: 'svg-1a', node: 'init', edges: ['1a_1'], label: 'Init LocalStorage & NotificationService' },
+          { svg: 'svg-1a', node: 'lockcheck', edges: ['1a_2'], label: 'Check if App Lock is enabled' },
+          { svg: 'svg-1a', node: 'lockscreen', edges: ['1a_3'], label: 'Verify 4-digit PIN or Biometric' },
+          { svg: 'svg-1a', node: 'shell', edges: ['1a_4'], label: 'Enter MainShellScreen' },
+          { svg: 'svg-1a', node: 'recovery', edges: ['1a_5'], label: 'Check ActiveTimerSnapshot' },
+          { svg: 'svg-1a', node: 'home', edges: ['1a_6'], label: 'Load HomeDashboardScreen' },
+          { svg: 'svg-1a', node: 'fr2', edges: ['1a_7a', '1a_7b', '1a_7c'], d: 'M 530 495 L 530 518 L 329 518 L 329 545', label: 'Start FR-2 Active Countdown Timer' },
+          { svg: 'svg-1a', node: 'fr3', edges: ['1a_8'], label: 'Log completion & encrypted photo (FR-3)' },
+          { svg: 'svg-1a', node: 'localdb', edges: ['1a_9'], label: 'Persist locally in SharedPreferences' },
+          { svg: 'svg-1a', node: 'sync', edges: ['1a_10'], label: 'Trigger Last-Write-Wins Cloud Sync' },
+          { svg: 'svg-1a', node: 'backend', edges: ['1a_11'], label: 'Merge into FastAPI + MongoDB' }
+        ]
+      },
+      fr1: {
+        section: 'sysflow',
+        steps: [
+          { svg: 'svg-1b', node: 'rload', edges: [], label: 'LoadRoutinesEvent dispatched' },
+          { svg: 'svg-1b', node: 'rempty', edges: ['1b_1'], label: 'Check if saved routines exist' },
+          { svg: 'svg-1b', node: 'rlist', edges: ['1b_2'], label: 'Display Routine Cards on Home' },
+          { svg: 'svg-1b', node: 'builder', edges: ['1b_3'], label: 'Open RoutineBuilderScreen' },
+          { svg: 'svg-1b', node: 'steps', edges: ['1b_4'], label: 'Configure steps & active ingredients' },
+          { svg: 'svg-1b', node: 'conflict', edges: ['1b_5'], label: 'Run IngredientConflictEngine' },
+          { svg: 'svg-1b', node: 'hasconflict', edges: ['1b_6'], label: 'Evaluate pair conflict rules' },
+          { svg: 'svg-1b', node: 'alertbanner', edges: ['1b_7'], label: 'Show ConflictAlertBanner (FR-1.3)' },
+          { svg: 'svg-1b', node: 'saveroutine', edges: ['1b_8'], label: 'SaveRoutineEvent -> RoutineRepository' },
+          { svg: 'svg-1b', node: 'scheddaily', edges: ['1b_9'], label: 'Schedule daily reminder (FR-5.1)' }
+        ]
+      },
+      fr2: {
+        section: 'sysflow',
+        steps: [
+          { svg: 'svg-1b', node: 'starttimer', edges: [], label: 'StartRoutineTimerEvent (Step 1)' },
+          { svg: 'svg-1b', node: 'wakeon', edges: ['1b_t1'], label: 'Enable screen wakelock (FR-2.3)' },
+          { svg: 'svg-1b', node: 'running', edges: ['1b_t2'], label: 'Countdown via 200ms timestamp ticks' },
+          { svg: 'svg-1b', node: 'feedback', edges: ['1b_t3'], label: 'Step complete: Sound + TTS + Vibration' },
+          { svg: 'svg-1b', node: 'moresteps', edges: ['1b_t4'], label: 'Check remaining steps' },
+          { svg: 'svg-1b', node: 'autoadv', edges: ['1b_t5_more'], label: 'Check Auto-Advance setting (FR-2.4)' },
+          { svg: 'svg-1b', node: 'nextstep', edges: ['1b_t7_auto'], label: 'Advance to next step' },
+          { svg: 'svg-1b', node: 'running', edges: ['1b_t8_loop'], label: 'Loop back into TimerRunning for final step' },
+          { svg: 'svg-1b', node: 'feedback', edges: ['1b_t3'], label: 'Final step countdown == 0' },
+          { svg: 'svg-1b', node: 'moresteps', edges: ['1b_t4'], label: 'No more steps left' },
+          { svg: 'svg-1b', node: 'routinedone', edges: ['1b_t5_done'], label: 'Emit TimerCompleted' },
+          { svg: 'svg-1b', node: 'logmodal2', edges: ['1b_t6_log'], label: 'Open CompletionLogModal' }
+        ]
+      },
+      fr3: {
+        section: 'sysflow',
+        steps: [
+          { svg: 'svg-1c', node: 'modal', edges: [], label: 'Open CompletionLogModal (FR-3.3)' },
+          { svg: 'svg-1c', node: 'inputs', edges: ['1c_3_1'], label: 'Capture mood emoji, notes & products' },
+          { svg: 'svg-1c', node: 'photoopt', edges: ['1c_3_2'], label: 'Check if progress photo attached' },
+          { svg: 'svg-1c', node: 'encrypt', edges: ['1c_3_3'], label: 'AES-256-CBC encrypt to sandbox (FR-3.1)' },
+          { svg: 'svg-1c', node: 'savelog', edges: ['1c_3_4'], label: 'SaveCompletionLogEvent (ProgressBloc)' },
+          { svg: 'svg-1c', node: 'calcstreak', edges: ['1c_3_5'], label: 'Recompute streaks & calendar days (FR-3.2)' },
+          { svg: 'svg-1c', node: 'progressui', edges: ['1c_3_6'], label: 'Update ProgressScreen & BeforeAfterSlider' }
+        ]
+      },
+      fr4: {
+        section: 'sysflow',
+        steps: [
+          { svg: 'svg-1c', node: 'shelfui', edges: [], label: 'Open ProductShelfScreen (FR-4.1)' },
+          { svg: 'svg-1c', node: 'saveprod', edges: ['1c_4_1'], label: 'SaveProductEvent (ShelfBloc)' },
+          { svg: 'svg-1c', node: 'evalpao', edges: ['1c_4_2'], label: 'Compute openedDate + paoMonths (FR-4.2)' },
+          { svg: 'svg-1c', node: 'paocheck', edges: ['1c_4_3'], label: 'Evaluate days remaining' },
+          { svg: 'svg-1c', node: 'paosoon', edges: ['1c_4_4'], label: 'Classify as expiringSoon (0–14 days)' },
+          { svg: 'svg-1c', node: 'schedpao', edges: ['1c_4_5'], label: 'Show Home Banner & 14d push alert' }
+        ]
+      },
+      arch: {
+        section: 'arch',
+        steps: [
+          { svg: 'svg-2', node: 'arch_home', edges: [], label: 'User saves routine in UI Layer' },
+          { svg: 'svg-2', node: 'arch_rbloc', edges: ['2_1'], label: 'RoutineBloc handles SaveRoutineEvent' },
+          { svg: 'svg-2', node: 'arch_rrepo', edges: ['2_2'], label: 'RoutineRepository persists changes' },
+          { svg: 'svg-2', node: 'arch_ls', edges: ['2_3'], label: 'LocalStorageService serializes JSON' },
+          { svg: 'svg-2', node: 'arch_prefs', edges: ['2_4'], label: 'Written offline-first to SharedPreferences' },
+          { svg: 'svg-2', node: 'arch_scubit', edges: [], label: 'SettingsCubit triggers Cloud Sync' },
+          { svg: 'svg-2', node: 'arch_syncrepo', edges: ['2_5'], label: 'SyncRepository prepares LWW payload' },
+          { svg: 'svg-2', node: 'arch_dio', edges: ['2_6'], label: 'SyncApiService sends Dio TLS request' },
+          { svg: 'svg-2', node: 'be_fastapi', edges: ['2_7'], label: 'FastAPI Middleware validates headers' },
+          { svg: 'svg-2', node: 'be_routes', edges: ['2_8'], label: 'APIRouter dispatches POST /api/v1/sync' },
+          { svg: 'svg-2', node: 'be_ctrl', edges: ['2_9'], label: 'RoutineController resolves LWW timestamps' },
+          { svg: 'svg-2', node: 'be_models', edges: ['2_10'], label: 'Beanie ODM maps document schemas' },
+          { svg: 'svg-2', node: 'be_dbmgr', edges: ['2_11'], label: 'DatabaseManager routes to active store' },
+          { svg: 'svg-2', node: 'be_mongo', edges: ['2_12'], label: 'Committed to MongoDB collections' }
+        ]
+      },
+      ui: {
+        section: 'uiflow',
+        steps: [
+          { svg: 'svg-3', node: 'ui_launch', edges: [], label: 'SkincareRoutineApp starts' },
+          { svg: 'svg-3', node: 'ui_lockgate', edges: ['3_1'], label: 'Check SettingsCubit.state.isLocked' },
+          { svg: 'svg-3', node: 'ui_lock', edges: ['3_2'], label: 'Show AppLockScreen (PIN / Biometric)' },
+          { svg: 'svg-3', node: 'ui_shell', edges: ['3_3'], label: 'Unlock into MainShellScreen' },
+          { svg: 'svg-3', node: 'ui_home', edges: ['3_4a', '3_4b', '3_4c'], d: 'M 540 242 L 540 264 L 146 264 L 146 288', label: 'Tab 0: HomeDashboardScreen' },
+          { svg: 'svg-3', node: 'ui_timer', edges: ['3_5'], label: 'Start Routine -> Push ActiveTimerScreen' },
+          { svg: 'svg-3', node: 'ui_logmodal', edges: ['3_6'], label: 'TimerComplete -> CompletionLogModal' },
+          { svg: 'svg-3', node: 'ui_progress', edges: ['3_7'], label: 'Tab 1: ProgressScreen refreshed' },
+          { svg: 'svg-3', node: 'ui_cal', edges: ['3_8'], label: 'Update Streaks & TableCalendar' },
+          { svg: 'svg-3', node: 'ui_slider', edges: ['3_9'], label: 'Inspect encrypted BeforeAfterSlider' }
+        ]
+      },
+      be: {
+        section: 'backendflow',
+        steps: [
+          { svg: 'svg-4a', node: 'be_flow_req', edges: [], label: 'Incoming POST /api/v1/sync request' },
+          { svg: 'svg-4a', node: 'be_flow_mw', edges: ['4a_1'], label: 'Apply CORS & Security Headers' },
+          { svg: 'svg-4a', node: 'be_flow_pyd', edges: ['4a_2'], label: 'Validate SyncPayloadRequestSchema' },
+          { svg: 'svg-4a', node: 'be_flow_router', edges: ['4a_3'], label: 'Route via APIRouter (/api/v1)' },
+          { svg: 'svg-4a', node: 'be_flow_g4', edges: ['4a_4a', '4a_4b', '4a_4c'], d: 'M 680 300 L 680 322 L 960 322 L 960 346', label: 'Match POST /api/v1/sync' },
+          { svg: 'svg-4a', node: 'be_flow_syncall', edges: ['4a_5'], label: 'Invoke RoutineController.sync_all()' },
+          { svg: 'svg-4a', node: 'be_flow_switch', edges: ['4a_6a', '4a_6b'], d: 'M 960 500 L 960 518 L 687 518 L 687 537', label: 'Check DatabaseManager.is_connected' },
+          { svg: 'svg-4a', node: 'be_flow_mongo', edges: ['4a_7'], label: 'Connect to MongoDB collections' },
+          { svg: 'svg-4b', node: 'sync_in', edges: [], label: 'Enter sync_all() pipeline' },
+          { svg: 'svg-4b', node: 'sync_upsert', edges: ['4b_1'], label: 'Loop incoming routines, products, logs' },
+          { svg: 'svg-4b', node: 'lww_in', edges: ['4b_2'], label: 'Normalize updated_at to UTC' },
+          { svg: 'svg-4b', node: 'lww_find', edges: ['4b_3'], label: 'Lookup (user_id, client_id)' },
+          { svg: 'svg-4b', node: 'lww_exists', edges: ['4b_4'], label: 'Existing server record found' },
+          { svg: 'svg-4b', node: 'lww_cmp', edges: ['4b_5'], label: 'Compare incoming >= existing' },
+          { svg: 'svg-4b', node: 'lww_overwrite', edges: ['4b_6'], label: 'Client Wins — overwrite server copy' },
+          { svg: 'svg-4b', node: 'lww_enrich', edges: ['4b_7'], label: 'Attach conflict_alerts & PAO status' },
+          { svg: 'svg-4b', node: 'sync_fetch', edges: ['4b_9'], label: 'Fetch user records (include_deleted=True)' },
+          { svg: 'svg-4b', node: 'sync_since', edges: ['4b_10'], label: 'Check last_synced_at delta cursor' },
+          { svg: 'svg-4b', node: 'sync_delta', edges: ['4b_11'], label: 'Filter updated_at >= last_synced_at' },
+          { svg: 'svg-4b', node: 'sync_streak', edges: ['4b_12'], label: 'Compute StreakSummary on active logs' },
+          { svg: 'svg-4b', node: 'sync_out', edges: ['4b_13'], label: 'Return SyncPayloadResponseSchema' }
+        ]
+      }
+    };
+
+    const simScenario = document.getElementById('simScenario');
+    const simPlayBtn = document.getElementById('simPlayBtn');
+    const simPrevBtn = document.getElementById('simPrevBtn');
+    const simNextBtn = document.getElementById('simNextBtn');
+    const simResetBtn = document.getElementById('simResetBtn');
+    const simSpeedBtn = document.getElementById('simSpeedBtn');
+    const simStatus = document.getElementById('simStatus');
+
+    let simState = { playing: false, index: -1, speed: 1, timer: null, raf: null };
+    const SPEEDS = [1, 1.5, 2.5];
+
+    const ensureSectionVisible = (sectionName, svgId) => {
+      const currentActiveTab = document.querySelector('.tab.active')?.dataset.view || 'all';
+      if (currentActiveTab !== 'all' && currentActiveTab !== sectionName) {
+        const targetTab = document.querySelector(`.tab[data-view="${sectionName}"]`);
+        if (targetTab) targetTab.click();
+      }
+      const svgEl = document.getElementById(svgId);
+      if (svgEl) {
+        svgEl.closest('.card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    };
+
+    const clearSimVisuals = () => {
+      document.querySelectorAll('.sim-orb').forEach(el => el.remove());
+      document.querySelectorAll('.edge.sim-edge').forEach(el => el.classList.remove('sim-edge'));
+      document.querySelectorAll('.node.sim-active').forEach(el => el.classList.remove('sim-active'));
+      document.querySelectorAll('.node.sim-visited').forEach(el => el.classList.remove('sim-visited'));
+    };
+
+    const getOrCreateOrb = (svgEl) => {
+      document.querySelectorAll('.sim-orb').forEach(el => {
+        if (el.ownerSVGElement !== svgEl) el.remove();
+      });
+      let orb = svgEl.querySelector('.sim-orb');
+      if (!orb) {
+        const ns = 'http://www.w3.org/2000/svg';
+        orb = document.createElementNS(ns, 'g');
+        orb.setAttribute('class', 'sim-orb');
+        const halo = document.createElementNS(ns, 'circle');
+        halo.setAttribute('r', '11');
+        halo.setAttribute('fill', 'var(--accent)');
+        halo.setAttribute('opacity', '0.32');
+        const core = document.createElementNS(ns, 'circle');
+        core.setAttribute('r', '5.5');
+        core.setAttribute('fill', 'var(--accent)');
+        core.setAttribute('stroke', '#ffffff');
+        core.setAttribute('stroke-width', '2');
+        orb.appendChild(halo);
+        orb.appendChild(core);
+        svgEl.appendChild(orb);
+      }
+      return orb;
+    };
+
+    const animateOrbAlong = (svgEl, step, done) => {
+      if (simState.raf) cancelAnimationFrame(simState.raf);
+      let pathEl = null;
+      let tempPath = null;
+      if (step.d) {
+        tempPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        tempPath.setAttribute('d', step.d);
+        tempPath.setAttribute('fill', 'none');
+        tempPath.setAttribute('opacity', '0');
+        svgEl.appendChild(tempPath);
+        pathEl = tempPath;
+      } else if (step.edges && step.edges.length > 0) {
+        pathEl = svgEl.querySelector(`[data-edge="${step.edges[0]}"]`);
+      }
+
+      if (!pathEl || typeof pathEl.getTotalLength !== 'function') {
+        const nodeEl = svgEl.querySelector(`.node[data-node="${step.node}"]`);
+        if (nodeEl) {
+          const b = nodeEl.getBBox();
+          const orb = getOrCreateOrb(svgEl);
+          orb.setAttribute('transform', `translate(${b.x + b.width / 2}, ${b.y + b.height / 2})`);
+        }
+        done();
+        return;
+      }
+
+      const orb = getOrCreateOrb(svgEl);
+      const total = pathEl.getTotalLength();
+      const duration = 520 / simState.speed;
+      const start = performance.now();
+
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const pt = pathEl.getPointAtLength(eased * total);
+        orb.setAttribute('transform', `translate(${pt.x}, ${pt.y})`);
+        if (t < 1) {
+          simState.raf = requestAnimationFrame(tick);
+        } else {
+          if (tempPath) tempPath.remove();
+          done();
+        }
+      };
+      simState.raf = requestAnimationFrame(tick);
+    };
+
+    const showSimStep = (targetIdx, autoAdvance) => {
+      const scenario = SCENARIOS[simScenario.value];
+      if (!scenario || targetIdx < 0 || targetIdx >= scenario.steps.length) {
+        stopPlayback();
+        return;
+      }
+
+      simState.index = targetIdx;
+      const step = scenario.steps[targetIdx];
+      ensureSectionVisible(scenario.section, step.svg);
+
+      document.querySelectorAll('.edge.sim-edge').forEach(el => el.classList.remove('sim-edge'));
+      document.querySelectorAll('.node.sim-active').forEach(el => {
+        el.classList.remove('sim-active');
+        el.classList.add('sim-visited');
+      });
+
+      const svgEl = document.getElementById(step.svg);
+      if (!svgEl) return;
+
+      (step.edges || []).forEach(edgeKey => {
+        const edgeEl = svgEl.querySelector(`[data-edge="${edgeKey}"]`);
+        if (edgeEl) edgeEl.classList.add('sim-edge');
+      });
+
+      simStatus.innerHTML = `<strong>Step ${targetIdx + 1}/${scenario.steps.length}:</strong> ${step.label}`;
+
+      animateOrbAlong(svgEl, step, () => {
+        const nodeEl = svgEl.querySelector(`.node[data-node="${step.node}"]`);
+        if (nodeEl) {
+          nodeEl.classList.add('sim-active');
+          const info = NODE_DETAILS[step.node];
+          if (info) {
+            inspector.innerHTML = `
+              <h3>Node Inspector</h3>
+              <span class="detail-fr">${info.fr}</span>
+              <div class="detail-title">${info.title}</div>
+              <p class="detail-desc">${info.desc}</p>
+              <div class="detail-meta">
+                <div><strong>Flutter / Source:</strong> <code>${info.files}</code></div>
+                <div><strong>Backend API:</strong> <code>${info.api}</code></div>
+              </div>
+            `;
+          }
+        }
+        if (autoAdvance && simState.playing) {
+          if (targetIdx + 1 < scenario.steps.length) {
+            simState.timer = setTimeout(() => showSimStep(targetIdx + 1, true), 650 / simState.speed);
+          } else {
+            stopPlayback();
+            simStatus.innerHTML = `<strong>Complete (${scenario.steps.length}/${scenario.steps.length}):</strong> ${step.label}`;
+          }
+        }
+      });
+    };
+
+    const stopPlayback = () => {
+      simState.playing = false;
+      if (simState.timer) clearTimeout(simState.timer);
+      if (simState.raf) cancelAnimationFrame(simState.raf);
+      simPlayBtn.textContent = '▶ Play';
+    };
+
+    const resetSim = () => {
+      stopPlayback();
+      simState.index = -1;
+      clearSimVisuals();
+      simStatus.innerHTML = 'Ready — press <strong>Play</strong> to animate packet flow';
+    };
+
+    simPlayBtn.addEventListener('click', () => {
+      if (simState.playing) {
+        stopPlayback();
+        return;
+      }
+      const scenario = SCENARIOS[simScenario.value];
+      if (simState.index >= scenario.steps.length - 1 || simState.index < 0) {
+        clearSimVisuals();
+        simState.index = -1;
+      }
+      simState.playing = true;
+      simPlayBtn.textContent = '⏸ Pause';
+      showSimStep(simState.index + 1, true);
+    });
+
+    simNextBtn.addEventListener('click', () => {
+      stopPlayback();
+      const scenario = SCENARIOS[simScenario.value];
+      const next = Math.min(scenario.steps.length - 1, simState.index + 1);
+      showSimStep(next, false);
+    });
+
+    simPrevBtn.addEventListener('click', () => {
+      stopPlayback();
+      if (simState.index <= 0) {
+        resetSim();
+        return;
+      }
+      const prev = simState.index - 1;
+      clearSimVisuals();
+      const scenario = SCENARIOS[simScenario.value];
+      for (let i = 0; i < prev; i++) {
+        const s = scenario.steps[i];
+        const svgEl = document.getElementById(s.svg);
+        svgEl?.querySelector(`.node[data-node="${s.node}"]`)?.classList.add('sim-visited');
+      }
+      showSimStep(prev, false);
+    });
+
+    simResetBtn.addEventListener('click', resetSim);
+    simScenario.addEventListener('change', resetSim);
+    simSpeedBtn.addEventListener('click', () => {
+      const idx = (SPEEDS.indexOf(simState.speed) + 1) % SPEEDS.length;
+      simState.speed = SPEEDS[idx];
+      simSpeedBtn.textContent = simState.speed + 'x';
+    });
+  </script>
+</body>
+</html>

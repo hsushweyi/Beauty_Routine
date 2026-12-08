@@ -1,0 +1,45 @@
+name: skincare_routine_app
+description: Offline-First Skincare Routine Timer & Logger Application (SRS v1.2)
+publish_to: "none"
+version: 1.2.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^8.1.6
+  equatable: ^2.0.5
+  dio: ^5.7.0
+  shared_preferences: ^2.3.3
+  path_provider: ^2.1.5
+  uuid: ^4.5.1
+  intl: ^0.19.0
+  wakelock_plus: ^1.2.8
+  flutter_tts: ^4.2.0
+  audioplayers: ^6.1.0
+  vibration: ^2.0.1
+  image_picker: ^1.1.2
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.9.4
+  local_auth: ^2.3.0
+  encrypt: ^5.0.3
+  crypto: ^3.0.6
+  csv: ^6.0.0
+  pdf: ^3.11.1
+  share_plus: ^10.1.2
+  table_calendar: ^3.1.2
+  connectivity_plus: ^6.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  bloc_test: ^9.1.7
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/hero_skincare.jpg
+    - assets/images/skincare_banner.jpg

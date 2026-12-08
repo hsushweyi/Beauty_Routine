@@ -1,0 +1,15 @@
+# Flutter နှင့် Dart Build / Environment ဖိုင်များ
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.env
+*.iml
+.idea/
+.vscode/
+android/.gradle/
+android/local.properties
+ios/Pods/
+ios/.symlinks/
+coverage/
